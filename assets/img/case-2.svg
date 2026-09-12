@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" fill="none" role="img" aria-labelledby="case2Title">
+  <title id="case2Title">Instala��o comercial de energia solar</title>
+  <defs>
+    <linearGradient id="c2sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5a9ee4"/>
+      <stop offset="100%" stop-color="#d7e8f8"/>
+    </linearGradient>
+    <linearGradient id="c2wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#d8dee6"/>
+      <stop offset="100%" stop-color="#b7c2cf"/>
+    </linearGradient>
+    <linearGradient id="c2panel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1e6fd9"/>
+      <stop offset="100%" stop-color="#0b2c63"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="560" fill="url(#c2sky)"/>
+  <rect y="430" width="800" height="130" fill="#9aa7b6"/>
+  <rect x="72" y="248" width="656" height="210" fill="url(#c2wall)"/>
+  <rect x="72" y="248" width="656" height="16" fill="#0b1f3a"/>
+  <g fill="#7a8898">
+    <rect x="108" y="292" width="78" height="46"/>
+    <rect x="204" y="292" width="78" height="46"/>
+    <rect x="300" y="292" width="78" height="46"/>
+    <rect x="422" y="292" width="78" height="46"/>
+    <rect x="518" y="292" width="78" height="46"/>
+    <rect x="614" y="292" width="78" height="46"/>
+  </g>
+  <rect x="108" y="368" width="164" height="90" fill="#0b1f3a"/>
+  <path d="M108 368h164l-18 18H126l-18-18Z" fill="#1e6fd9"/>
+  <g transform="translate(88 168)">
+    <rect width="624" height="86" rx="3" fill="url(#c2panel)"/>
+    <g stroke="#9ec4f5" stroke-width="1" opacity="0.5">
+      <path d="M0 21.5h624M0 43h624M0 64.5h624"/>
+      <path d="M39 0v86M78 0v86M117 0v86M156 0v86M195 0v86M234 0v86M273 0v86M312 0v86M351 0v86M390 0v86M429 0v86M468 0v86M507 0v86M546 0v86M585 0v86"/>
+    </g>
+  </g>
+  <g transform="translate(108 196)">
+    <rect width="584" height="62" rx="3" fill="#123a7a"/>
+    <g stroke="#7eb6ef" stroke-width="1" opacity="0.45">
+      <path d="M0 20.5h584M0 41h584"/>
+      <path d="M36.5 0v62M73 0v62M109.5 0v62M146 0v62M182.5 0v62M219 0v62M255.5 0v62M292 0v62M328.5 0v62M365 0v62M401.5 0v62M438 0v62M474.5 0v62M511 0v62M547.5 0v62"/>
+    </g>
+  </g>
+  <rect x="64" y="248" width="672" height="8" fill="#122a4d"/>
+  <rect x="700" y="198" width="10" height="58" fill="#cfd6de"/>
+</svg>

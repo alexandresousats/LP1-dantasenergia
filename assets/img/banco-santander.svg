@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 48" fill="none" role="img" aria-labelledby="bancoSantanderTitle">
+  <title id="bancoSantanderTitle">Santander</title>
+  <path d="M18 38c8-10 8-18 0-28 10 4 16 12 16 28H18z" fill="#EC0000"/>
+  <text x="48" y="32" fill="#EC0000" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="800">Santander</text>
+</svg>

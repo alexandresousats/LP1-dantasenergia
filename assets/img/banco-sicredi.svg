@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 48" fill="none" role="img" aria-labelledby="bancoSicrediTitle">
+  <title id="bancoSicrediTitle">Sicredi</title>
+  <circle cx="16" cy="24" r="10" fill="#3AAA35"/>
+  <circle cx="28" cy="24" r="10" fill="#1B5E20"/>
+  <text x="48" y="32" fill="#1B5E20" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="800">sicredi</text>
+</svg>

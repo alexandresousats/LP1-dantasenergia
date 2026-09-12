@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none" role="img" aria-labelledby="cliente4Title">
+  <title id="cliente4Title">Agro Horizonte</title>
+  <rect x="32" y="14" width="32" height="32" rx="16" fill="#0b1f3a"/>
+  <path d="M48 20c5 4 8 8.5 8 14.5-3.2-1.6-5.6-1.6-8 0-2.4-1.6-4.8-1.6-8 0C40 28.5 43 24 48 20z" fill="#8fd14f"/>
+  <text x="48" y="64" text-anchor="middle" fill="#0b1f3a" font-family="Arial, Helvetica, sans-serif" font-size="7" font-weight="700" letter-spacing="1.2">AGRO</text>
+  <text x="48" y="78" text-anchor="middle" fill="#0b1f3a" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="800">HORIZONTE</text>
+</svg>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 48" fill="none" role="img" aria-labelledby="bancoSolfacilTitle">
+  <title id="bancoSolfacilTitle">Solf�cil</title>
+  <circle cx="18" cy="24" r="12" fill="#F5C518"/>
+  <path d="M18 14v4M18 30v4M10 24h4M22 24h4M12.3 16.3l2.8 2.8M20.9 24.9l2.8 2.8M12.3 31.7l2.8-2.8M20.9 23.1l2.8-2.8" stroke="#0b1f3a" stroke-width="1.6" stroke-linecap="round"/>
+  <text x="40" y="32" fill="#0b1f3a" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="800">Solf�cil</text>
+</svg>

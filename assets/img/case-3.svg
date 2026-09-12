@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" fill="none" role="img" aria-labelledby="case3Title">
+  <title id="case3Title">Instala��o rural de energia solar</title>
+  <defs>
+    <linearGradient id="c3sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4e96dc"/>
+      <stop offset="70%" stop-color="#b7d6f4"/>
+      <stop offset="100%" stop-color="#e7f0d8"/>
+    </linearGradient>
+    <linearGradient id="c3field" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#c4d98a"/>
+      <stop offset="100%" stop-color="#8eae4e"/>
+    </linearGradient>
+    <linearGradient id="c3panel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2a78e0"/>
+      <stop offset="100%" stop-color="#0b2c63"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="560" fill="url(#c3sky)"/>
+  <circle cx="128" cy="86" r="34" fill="#ffe08a"/>
+  <rect y="330" width="800" height="230" fill="url(#c3field)"/>
+  <path d="M0 368c70-24 140-8 210 6 80 16 150-18 230-10 86 8 160 30 360 4v192H0V368Z" fill="#7fa045" opacity="0.55"/>
+  <rect x="430" y="286" width="250" height="132" fill="#c9a36a"/>
+  <rect x="430" y="286" width="250" height="14" fill="#8a6a3c"/>
+  <path d="M410 300h290L555 214 410 300Z" fill="#6b2c20"/>
+  <g transform="translate(452 228)">
+    <rect width="206" height="58" rx="3" fill="url(#c3panel)"/>
+    <g stroke="#9ec4f5" stroke-width="1" opacity="0.55">
+      <path d="M0 19h206M0 38h206"/>
+      <path d="M34 0v58M68 0v58M102 0v58M136 0v58M170 0v58"/>
+    </g>
+  </g>
+  <rect x="528" y="338" width="54" height="80" fill="#3d2a16"/>
+  <rect x="460" y="318" width="48" height="32" fill="#d7ecff"/>
+  <rect x="600" y="318" width="48" height="32" fill="#d7ecff"/>
+  <g transform="translate(86 344)">
+    <rect width="300" height="92" rx="4" fill="url(#c3panel)" transform="skewX(-18)"/>
+    <g stroke="#8bb8f0" stroke-width="1" opacity="0.5" transform="skewX(-18)">
+      <path d="M0 23h300M0 46h300M0 69h300"/>
+      <path d="M37.5 0v92M75 0v92M112.5 0v92M150 0v92M187.5 0v92M225 0v92M262.5 0v92"/>
+    </g>
+  </g>
+  <rect x="70" y="430" width="318" height="8" fill="#0b1f3a" opacity="0.35" transform="skewX(-18)"/>
+  <rect x="248" y="248" width="10" height="90" fill="#8a6a3c"/>
+  <path d="M253 248h18l-18 22h-18l18-22Z" fill="#1e6fd9"/>
+</svg>
