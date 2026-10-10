@@ -87,3 +87,29 @@ function dantas_ensure_blog_pages()
     }
 }
 add_action('init', 'dantas_ensure_blog_pages', 40);
+
+/**
+ * Garante a página /cases/ com o template de listagem.
+ */
+function dantas_ensure_cases_page()
+{
+    if (wp_installing()) {
+        return;
+    }
+
+    $existing = get_page_by_path('cases');
+
+    if ($existing instanceof WP_Post) {
+        if ('page-cases.php' !== get_page_template_slug($existing)) {
+            update_post_meta($existing->ID, '_wp_page_template', 'page-cases.php');
+        }
+        return;
+    }
+
+    $page_id = dantas_find_or_create_page('cases', __('Cases', 'dantasenergia'));
+
+    if ($page_id > 0) {
+        update_post_meta($page_id, '_wp_page_template', 'page-cases.php');
+    }
+}
+add_action('init', 'dantas_ensure_cases_page', 41);

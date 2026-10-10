@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('DANTAS_VERSION', '1.40.3');
+define('DANTAS_VERSION', '1.44.0');
 define('DANTAS_CLIENT_LOGOS_MAX', 16);
 define('DANTAS_CASES_MAX', 8);
 define('DANTAS_TESTIMONIALS_MAX', 6);
@@ -303,6 +303,22 @@ function dantas_blog_url()
     }
 
     return home_url('/blog/');
+}
+
+/**
+ * URL da página com todos os cases.
+ *
+ * @return string
+ */
+function dantas_cases_url()
+{
+    $page = get_page_by_path('cases');
+
+    if ($page instanceof WP_Post) {
+        return get_permalink($page);
+    }
+
+    return home_url('/cases/');
 }
 
 /**

@@ -1,0 +1,139 @@
+.dantas-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.dantas-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #e7eef8;
+    color: #12315c;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.6;
+    text-decoration: none;
+}
+
+.dantas-tag:hover,
+.dantas-tag:focus {
+    color: #12315c;
+    background: #d5e3f6;
+}
+
+.dantas-tag--novo {
+    background: #e7f0ff;
+    color: #1d4f91;
+}
+
+.dantas-tag--em-atendimento {
+    background: #fff4d6;
+    color: #8a5a00;
+}
+
+.dantas-tag--respondido {
+    background: #e5f6ee;
+    color: #0f6b45;
+}
+
+.dantas-tag--orcamento {
+    background: #efe8ff;
+    color: #5b3cc4;
+}
+
+.dantas-tag--fechado {
+    background: #eef1f4;
+    color: #3d4a5c;
+}
+
+.column-dantas_mensagem {
+    width: 24%;
+}
+
+.column-dantas_tags {
+    width: 16%;
+}
+
+.dantas-contato-card {
+    max-width: 760px;
+}
+
+.dantas-contato-facts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 24px;
+    margin: 0 0 22px;
+}
+
+.dantas-contato-facts div {
+    margin: 0;
+}
+
+.dantas-contato-facts dt {
+    margin: 0 0 4px;
+    color: #646970;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.dantas-contato-facts dd {
+    margin: 0;
+    color: #1d2327;
+    font-size: 15px;
+}
+
+.dantas-contato-card h3 {
+    margin: 0 0 8px;
+    font-size: 13px;
+}
+
+.dantas-contato-message {
+    margin: 0;
+    padding: 14px 16px;
+    border: 1px solid #dcdcde;
+    border-radius: 8px;
+    background: #f6f7f7;
+    color: #1d2327;
+}
+
+.dantas-contato-message p:last-child {
+    margin-bottom: 0;
+}
+
+.dantas-tags-help,
+.dantas-tags-manage {
+    margin-top: 0;
+    color: #646970;
+}
+
+.dantas-tag-choices {
+    margin: 0 0 12px;
+    padding: 0;
+    list-style: none;
+}
+
+.dantas-tag-choices li {
+    margin: 0 0 8px;
+}
+
+.dantas-tag-choices label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.post-type-dantas_contato.post-php #minor-publishing,
+.post-type-dantas_contato.edit-php .page-title-action,
+.post-type-dantas_contato.post-php .page-title-action {
+    display: none;
+}
+
+@media (max-width: 782px) {
+    .dantas-contato-facts {
+        grid-template-columns: 1fr;
+    }
+}

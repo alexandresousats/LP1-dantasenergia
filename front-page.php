@@ -431,102 +431,44 @@ $contato_status = isset($_GET['contato']) ? sanitize_key(wp_unslash($_GET['conta
         <div class="cases-carousel" data-reveal-item>
             <div class="cases-track" id="cases-track" tabindex="0" aria-label="<?php esc_attr_e('Projetos em destaque', 'dantasenergia'); ?>">
                 <?php foreach ($cases as $i => $case) : ?>
-                    <?php $case_dialog_id = 'case-dialog-' . ($i + 1); ?>
-                    <article class="case-card">
-                        <figure class="case-card-media">
-                            <img src="<?php echo esc_url($case['src']); ?>" alt="<?php echo esc_attr($case['company'] . ' — ' . $case['service']); ?>" width="800" height="560" loading="lazy">
-                            <?php if ($case['service'] || $case['tag']) : ?>
-                                <ul class="case-card-tags">
-                                    <?php if ($case['service']) : ?>
-                                        <li><?php echo esc_html($case['service']); ?></li>
-                                    <?php endif; ?>
-                                    <?php if ($case['tag']) : ?>
-                                        <li><?php echo esc_html($case['tag']); ?></li>
-                                    <?php endif; ?>
-                                </ul>
-                            <?php endif; ?>
-                        </figure>
-                        <div class="case-card-content">
-                            <h3><?php echo esc_html($case['company']); ?></h3>
-                            <?php if ($case['location']) : ?>
-                                <p class="case-card-location">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
-                                    <span><?php echo esc_html($case['location']); ?></span>
-                                </p>
-                            <?php endif; ?>
-                            <dl class="case-card-stats">
-                                <div>
-                                    <dt>
-                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-                                        <?php esc_html_e('Geração', 'dantasenergia'); ?>
-                                    </dt>
-                                    <dd><?php echo esc_html($case['generation']); ?></dd>
-                                </div>
-                                <div>
-                                    <dt>
-                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>
-                                        <?php esc_html_e('Economia', 'dantasenergia'); ?>
-                                    </dt>
-                                    <dd><?php echo esc_html($case['savings']); ?></dd>
-                                </div>
-                            </dl>
-                            <button class="case-card-open" type="button" aria-haspopup="dialog" aria-controls="<?php echo esc_attr($case_dialog_id); ?>" data-case-open="<?php echo esc_attr($case_dialog_id); ?>">
-                                <span><?php esc_html_e('Ver projeto completo', 'dantasenergia'); ?></span>
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-                            </button>
-                        </div>
-                    </article>
+                    <?php
+                    get_template_part(
+                        'template-parts/case',
+                        'card',
+                        array(
+                            'case'      => $case,
+                            'dialog_id' => 'case-dialog-' . ($i + 1),
+                        )
+                    );
+                    ?>
                 <?php endforeach; ?>
             </div>
         </div>
 
+        <?php if ($cases) : ?>
+            <div class="container">
+                <div class="cases-all" data-reveal-item>
+                    <a class="btn cases-all-btn" href="<?php echo esc_url(dantas_cases_url()); ?>">
+                        <?php esc_html_e('Ver todos os cases', 'dantasenergia'); ?>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                    </a>
+                </div>
+            </div>
+        <?php endif; ?>
+
         <?php foreach ($cases as $i => $case) : ?>
             <?php
-            $case_number    = str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT);
-            $case_dialog_id = 'case-dialog-' . ($i + 1);
-            $case_title_id  = $case_dialog_id . '-title';
+            get_template_part(
+                'template-parts/case',
+                'dialog',
+                array(
+                    'case'      => $case,
+                    'index'     => $i,
+                    'dialog_id' => 'case-dialog-' . ($i + 1),
+                    'form_url'  => '#formulario',
+                )
+            );
             ?>
-            <dialog class="case-dialog" id="<?php echo esc_attr($case_dialog_id); ?>" aria-labelledby="<?php echo esc_attr($case_title_id); ?>">
-                <div class="case-dialog-shell">
-                    <button class="case-dialog-close" type="button" data-case-close aria-label="<?php esc_attr_e('Fechar detalhes do projeto', 'dantasenergia'); ?>">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
-                    </button>
-                    <figure class="case-dialog-media">
-                        <img src="<?php echo esc_url($case['src']); ?>" alt="<?php echo esc_attr($case['company'] . ' — ' . $case['service']); ?>" width="800" height="560" loading="lazy">
-                        <span class="case-dialog-number" aria-hidden="true"><?php echo esc_html($case_number); ?></span>
-                    </figure>
-                    <div class="case-dialog-content">
-                        <p class="case-card-service"><?php echo esc_html($case['service']); ?></p>
-                        <h2 id="<?php echo esc_attr($case_title_id); ?>"><?php echo esc_html($case['company']); ?></h2>
-                        <?php if ($case['location']) : ?>
-                            <p class="case-card-location">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
-                                <span><?php echo esc_html($case['location']); ?></span>
-                            </p>
-                        <?php endif; ?>
-                        <p class="case-dialog-lead"><?php echo esc_html($case['detail']); ?></p>
-                        <dl class="case-dialog-stats">
-                            <div>
-                                <dt><?php esc_html_e('Geração do sistema', 'dantasenergia'); ?></dt>
-                                <dd><?php echo esc_html($case['generation']); ?></dd>
-                            </div>
-                            <div>
-                                <dt><?php esc_html_e('Economia alcançada', 'dantasenergia'); ?></dt>
-                                <dd><?php echo esc_html($case['savings']); ?></dd>
-                            </div>
-                        </dl>
-                        <div class="case-dialog-delivery">
-                            <h3><?php esc_html_e('O que fez parte do projeto', 'dantasenergia'); ?></h3>
-                            <ul>
-                                <li><?php esc_html_e('Análise técnica e dimensionamento personalizado', 'dantasenergia'); ?></li>
-                                <li><?php esc_html_e('Instalação por equipe especializada', 'dantasenergia'); ?></li>
-                                <li><?php esc_html_e('Monitoramento e suporte pós-instalação', 'dantasenergia'); ?></li>
-                            </ul>
-                        </div>
-                        <a class="btn btn-primary case-dialog-cta" href="#formulario"><?php esc_html_e('Quero um projeto assim', 'dantasenergia'); ?></a>
-                    </div>
-                </div>
-            </dialog>
         <?php endforeach; ?>
     </section>
 
@@ -560,6 +502,19 @@ $contato_status = isset($_GET['contato']) ? sanitize_key(wp_unslash($_GET['conta
                 </div>
                 <?php if ($monitor_count) : ?>
                     <div class="monitor-stage<?php echo $monitor_count > 1 ? ' is-slider' : ' is-single'; ?>"<?php echo $monitor_count > 1 ? ' data-monitor-slider' : ''; ?> data-reveal-item>
+                        <div class="monitor-viewport">
+                            <?php foreach ($monitor_slides as $i => $slide) : ?>
+                                <figure
+                                    class="monitor-slide<?php echo 0 === $i ? ' is-active' : ''; ?>"
+                                    id="monitor-slide-<?php echo esc_attr((string) ($i + 1)); ?>"
+                                    role="tabpanel"
+                                    aria-labelledby="<?php echo $monitor_count > 1 ? 'monitor-tab-' . esc_attr((string) ($i + 1)) : 'monitor-title'; ?>"
+                                    aria-hidden="<?php echo 0 === $i ? 'false' : 'true'; ?>"
+                                >
+                                    <img src="<?php echo esc_url($slide['src']); ?>" alt="<?php echo esc_attr($slide['alt']); ?>" width="960" height="720" loading="lazy">
+                                </figure>
+                            <?php endforeach; ?>
+                        </div>
                         <?php if ($monitor_count > 1) : ?>
                             <div class="monitor-tabs" role="tablist" aria-label="<?php esc_attr_e('Dispositivos do painel', 'dantasenergia'); ?>">
                                 <?php foreach ($monitor_slides as $i => $slide) : ?>
@@ -577,19 +532,6 @@ $contato_status = isset($_GET['contato']) ? sanitize_key(wp_unslash($_GET['conta
                                 <?php endforeach; ?>
                             </div>
                         <?php endif; ?>
-                        <div class="monitor-viewport">
-                            <?php foreach ($monitor_slides as $i => $slide) : ?>
-                                <figure
-                                    class="monitor-slide<?php echo 0 === $i ? ' is-active' : ''; ?>"
-                                    id="monitor-slide-<?php echo esc_attr((string) ($i + 1)); ?>"
-                                    role="tabpanel"
-                                    aria-labelledby="<?php echo $monitor_count > 1 ? 'monitor-tab-' . esc_attr((string) ($i + 1)) : 'monitor-title'; ?>"
-                                    aria-hidden="<?php echo 0 === $i ? 'false' : 'true'; ?>"
-                                >
-                                    <img src="<?php echo esc_url($slide['src']); ?>" alt="<?php echo esc_attr($slide['alt']); ?>" width="960" height="720" loading="lazy">
-                                </figure>
-                            <?php endforeach; ?>
-                        </div>
                     </div>
                 <?php endif; ?>
                 <aside class="monitor-panel-list" data-reveal-item>
