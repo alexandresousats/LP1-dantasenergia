@@ -7,9 +7,11 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('DANTAS_VERSION', '1.44.0');
+define('DANTAS_VERSION', '1.45.0');
 define('DANTAS_CLIENT_LOGOS_MAX', 16);
 define('DANTAS_CASES_MAX', 8);
+define('DANTAS_CASE_EXTRA_PHOTOS', 4);
+define('DANTAS_CASE_VIDEOS', 2);
 define('DANTAS_TESTIMONIALS_MAX', 6);
 
 require_once get_template_directory() . '/inc/customizer.php';
@@ -828,7 +830,7 @@ function dantas_group_logos()
 /**
  * Cases da landing.
  *
- * @return array<int, array{src: string, company: string, service: string, tag: string, location: string, generation: string, savings: string, detail: string}>
+ * @return array<int, array{src: string, photos: array<int, string>, media: array<int, array{type: string, src: string}>, company: string, service: string, tag: string, location: string, generation: string, savings: string, detail: string}>
  */
 function dantas_cases()
 {
@@ -882,6 +884,34 @@ function dantas_cases()
             $src = get_template_directory_uri() . '/assets/img/case-' . $i . '.svg';
         }
 
+        $photos = array($src);
+        $media  = array(
+            array(
+                'type' => 'image',
+                'src'  => $src,
+            ),
+        );
+        for ($photo = 2; $photo <= DANTAS_CASE_EXTRA_PHOTOS + 1; $photo++) {
+            $extra = dantas_mod('dantas_case_' . $i . '_image_' . $photo, '');
+            if ('' !== $extra) {
+                $photos[] = $extra;
+                $media[]  = array(
+                    'type' => 'image',
+                    'src'  => $extra,
+                );
+            }
+        }
+
+        for ($video = 1; $video <= DANTAS_CASE_VIDEOS; $video++) {
+            $video_url = dantas_case_video_url($i, $video);
+            if ('' !== $video_url) {
+                $media[] = array(
+                    'type' => 'video',
+                    'src'  => $video_url,
+                );
+            }
+        }
+
         $company = dantas_mod('dantas_case_' . $i . '_company', $base['company']);
         if ('' === $company) {
             $company = '' !== $base['company'] ? $base['company'] : sprintf(/* translators: %d: case number */ __('Projeto %d', 'dantasenergia'), $i);
@@ -909,6 +939,8 @@ function dantas_cases()
 
         $cases[] = array(
             'src'        => $src,
+            'photos'     => $photos,
+            'media'      => $media,
             'company'    => $company,
             'service'    => $service,
             'tag'        => dantas_mod('dantas_case_' . $i . '_tag', $base['tag']),
@@ -920,6 +952,30 @@ function dantas_cases()
     }
 
     return $cases;
+}
+
+/**
+ * URL de um vídeo do case, se o anexo ainda for um vídeo.
+ *
+ * @param int $case_index  Número do case, começando em 1.
+ * @param int $video_index Número do vídeo, começando em 1.
+ * @return string
+ */
+function dantas_case_video_url($case_index, $video_index)
+{
+    $attachment_id = absint(get_theme_mod('dantas_case_' . (int) $case_index . '_video_' . (int) $video_index, 0));
+    if (!$attachment_id) {
+        return '';
+    }
+
+    $mime = get_post_mime_type($attachment_id);
+    if (!is_string($mime) || 0 !== strpos($mime, 'video/')) {
+        return '';
+    }
+
+    $url = wp_get_attachment_url($attachment_id);
+
+    return is_string($url) ? $url : '';
 }
 
 /**

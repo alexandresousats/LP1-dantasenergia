@@ -1845,20 +1845,6 @@ video.hero-bg-video.is-fading {
     align-self: stretch;
 }
 
-.about-head .eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.about-head .eyebrow::before {
-    content: "";
-    width: 26px;
-    height: 2px;
-    border-radius: 2px;
-    background: var(--blue);
-}
-
 .about-head h2 {
     max-width: none;
     margin-bottom: 0;
@@ -2758,8 +2744,7 @@ video.hero-bg-video.is-fading {
     backdrop-filter: blur(10px);
 }
 
-.case-card-media img,
-.case-dialog-media img {
+.case-card-media img {
     display: block;
     width: 100%;
     height: 100%;
@@ -2888,7 +2873,7 @@ body.has-case-dialog {
 }
 
 .case-dialog {
-    width: min(1040px, calc(100% - 36px));
+    width: min(1240px, calc(100% - 36px));
     max-width: none;
     max-height: min(760px, calc(100dvh - 36px));
     padding: 0;
@@ -2912,7 +2897,7 @@ body.has-case-dialog {
 
 .case-dialog-shell {
     display: grid;
-    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    grid-template-columns: minmax(0, 1.28fr) minmax(280px, 0.82fr);
     min-height: 570px;
     max-height: inherit;
 }
@@ -2940,26 +2925,150 @@ body.has-case-dialog {
     min-height: 100%;
     margin: 0;
     overflow: hidden;
-    background: #dce8f5;
+    background: #0b1f3a;
+}
+
+.case-dialog-blur,
+.case-dialog-photo {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.case-dialog-blur {
+    object-fit: cover;
+    filter: blur(28px);
+    transform: scale(1.18);
+}
+
+.case-dialog-photo {
+    z-index: 1;
+    object-fit: contain;
+}
+
+.case-dialog-photo[hidden],
+.case-dialog-video[hidden] {
+    display: none;
+}
+
+.case-dialog-video {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: transparent;
+}
+
+.case-dialog-media[data-case-gallery] .case-dialog-video {
+    bottom: 78px;
+    height: auto;
+}
+
+.case-dialog-media.is-showing-video::after,
+.case-dialog-media.is-showing-video .case-dialog-number {
+    opacity: 0;
 }
 
 .case-dialog-media::after {
     content: "";
     position: absolute;
+    z-index: 2;
     inset: 0;
-    background: linear-gradient(180deg, transparent 58%, rgba(5, 18, 36, 0.6));
+    background: linear-gradient(180deg, transparent 62%, rgba(5, 18, 36, 0.55));
     pointer-events: none;
 }
 
 .case-dialog-number {
     position: absolute;
-    z-index: 1;
+    z-index: 3;
     left: 28px;
     bottom: 22px;
     color: rgba(255, 255, 255, 0.92);
     font-size: 3rem;
     font-weight: 800;
     letter-spacing: -0.08em;
+}
+
+.case-dialog-media[data-case-gallery] .case-dialog-number {
+    bottom: 86px;
+}
+
+.case-dialog-gallery-nav {
+    position: absolute;
+    z-index: 4;
+    top: 50%;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    transform: translateY(-50%);
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    color: var(--navy);
+    background: rgba(255, 255, 255, 0.92);
+    box-shadow: 0 8px 20px rgba(11, 31, 58, 0.16);
+    cursor: pointer;
+}
+
+.case-dialog-gallery-prev {
+    left: 16px;
+}
+
+.case-dialog-gallery-next {
+    right: 16px;
+}
+
+.case-dialog-thumbs {
+    position: absolute;
+    z-index: 4;
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    display: flex;
+    gap: 8px;
+    margin: 0;
+    overflow-x: auto;
+}
+
+.case-dialog-thumb {
+    position: relative;
+    flex: 0 0 64px;
+    width: 64px;
+    height: 48px;
+    padding: 0;
+    overflow: hidden;
+    border: 2px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    cursor: pointer;
+}
+
+.case-dialog-thumb.is-video {
+    background: #0b1f3a;
+}
+
+.case-dialog-thumb-play {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--white);
+}
+
+.case-dialog-thumb.is-active {
+    border-color: var(--white);
+}
+
+.case-dialog-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 
 .case-dialog-content {
@@ -3075,7 +3184,8 @@ body.has-case-dialog {
         transform: translateX(4px);
     }
 
-    .case-dialog-close:hover {
+    .case-dialog-close:hover,
+    .case-dialog-gallery-nav:hover {
         color: var(--white);
         background: var(--navy);
     }
@@ -3431,18 +3541,7 @@ body.has-case-dialog {
 }
 
 .testimonials-head .eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
     color: #8bb8f0;
-}
-
-.testimonials-head .eyebrow::before {
-    content: "";
-    width: 26px;
-    height: 2px;
-    border-radius: 2px;
-    background: currentColor;
 }
 
 .testimonials-head h2 {
@@ -4011,23 +4110,12 @@ a.testimonials-google-badge-pill:hover {
 }
 
 .footer-title {
-    display: flex;
-    align-items: center;
-    gap: 10px;
     color: var(--white);
     font-weight: 700;
     font-size: 0.82rem;
     letter-spacing: 0.12em;
     text-transform: uppercase;
     margin-bottom: 22px;
-}
-
-.footer-title::before {
-    content: "";
-    width: 18px;
-    height: 2px;
-    border-radius: 999px;
-    background: #56a8ff;
 }
 
 .footer-links {

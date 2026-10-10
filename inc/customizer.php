@@ -771,7 +771,7 @@ function dantas_customize_register($wp_customize)
 
     $wp_customize->add_section('dantas_cases', array(
         'title'       => __('Cases', 'dantasenergia'),
-        'description' => __('Até 8 projetos no carrossel. Os cases 4 a 8 só aparecem com foto enviada.', 'dantasenergia'),
+        'description' => __('Até 8 projetos no carrossel. Os cases 4 a 8 só aparecem com foto enviada. Cada case pode ter até 4 fotos extras e 2 vídeos, que aparecem na janela do projeto.', 'dantasenergia'),
         'panel'       => 'dantas_landing',
     ));
 
@@ -824,13 +824,56 @@ function dantas_customize_register($wp_customize)
             $wp_customize,
             'dantas_case_' . $i . '_image',
             array(
-                'label'       => sprintf(/* translators: %d: case number */ __('Foto do case %d', 'dantasenergia'), $i),
+                'label'       => sprintf(/* translators: %d: case number */ __('Foto principal do case %d', 'dantasenergia'), $i),
                 'description' => $i <= 3
-                    ? __('Se vazio, o tema usa a ilustração padrão. Prefira uma foto horizontal.', 'dantasenergia')
-                    : __('Obrigatória para este case aparecer no carrossel.', 'dantasenergia'),
+                    ? __('Capa do card. Se vazio, o tema usa a ilustração padrão. Prefira uma foto horizontal.', 'dantasenergia')
+                    : __('Obrigatória para este case aparecer. Esta é a capa do card.', 'dantasenergia'),
                 'section'     => 'dantas_cases',
             )
         ));
+
+        for ($photo = 2; $photo <= DANTAS_CASE_EXTRA_PHOTOS + 1; $photo++) {
+            $wp_customize->add_setting('dantas_case_' . $i . '_image_' . $photo, array(
+                'default'           => '',
+                'sanitize_callback' => 'esc_url_raw',
+            ));
+            $wp_customize->add_control(new WP_Customize_Image_Control(
+                $wp_customize,
+                'dantas_case_' . $i . '_image_' . $photo,
+                array(
+                    'label'       => sprintf(
+                        /* translators: 1: photo number, 2: case number */
+                        __('Foto %1$d do case %2$d', 'dantasenergia'),
+                        $photo,
+                        $i
+                    ),
+                    'description' => __('Opcional. Aparece na janela do projeto, junto com a foto principal.', 'dantasenergia'),
+                    'section'     => 'dantas_cases',
+                )
+            ));
+        }
+
+        for ($video = 1; $video <= DANTAS_CASE_VIDEOS; $video++) {
+            $wp_customize->add_setting('dantas_case_' . $i . '_video_' . $video, array(
+                'default'           => 0,
+                'sanitize_callback' => 'absint',
+            ));
+            $wp_customize->add_control(new WP_Customize_Media_Control(
+                $wp_customize,
+                'dantas_case_' . $i . '_video_' . $video,
+                array(
+                    'label'       => sprintf(
+                        /* translators: 1: video number, 2: case number */
+                        __('Vídeo %1$d do case %2$d', 'dantasenergia'),
+                        $video,
+                        $i
+                    ),
+                    'description' => __('Opcional. Escolha um MP4 na biblioteca de mídia. O vídeo entra na janela do projeto, depois das fotos.', 'dantasenergia'),
+                    'section'     => 'dantas_cases',
+                    'mime_type'   => 'video',
+                )
+            ));
+        }
 
         $wp_customize->add_setting('dantas_case_' . $i . '_company', array(
             'default'           => $base['company'],
