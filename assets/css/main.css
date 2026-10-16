@@ -2948,31 +2948,6 @@ body.has-case-dialog {
     object-fit: contain;
 }
 
-.case-dialog-photo[hidden],
-.case-dialog-video[hidden] {
-    display: none;
-}
-
-.case-dialog-video {
-    position: absolute;
-    z-index: 1;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    background: transparent;
-}
-
-.case-dialog-media[data-case-gallery] .case-dialog-video {
-    bottom: 78px;
-    height: auto;
-}
-
-.case-dialog-media.is-showing-video::after,
-.case-dialog-media.is-showing-video .case-dialog-number {
-    opacity: 0;
-}
-
 .case-dialog-media::after {
     content: "";
     position: absolute;
@@ -3036,7 +3011,6 @@ body.has-case-dialog {
 }
 
 .case-dialog-thumb {
-    position: relative;
     flex: 0 0 64px;
     width: 64px;
     height: 48px;
@@ -3046,18 +3020,6 @@ body.has-case-dialog {
     border-radius: 8px;
     background: transparent;
     cursor: pointer;
-}
-
-.case-dialog-thumb.is-video {
-    background: #0b1f3a;
-}
-
-.case-dialog-thumb-play {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    color: var(--white);
 }
 
 .case-dialog-thumb.is-active {
@@ -3086,11 +3048,6 @@ body.has-case-dialog {
     margin: 10px 0 16px;
 }
 
-.case-dialog-lead {
-    color: var(--muted);
-    font-size: 0.98rem;
-}
-
 .case-dialog-stats {
     display: grid;
     grid-template-columns: 1fr;
@@ -3117,39 +3074,6 @@ body.has-case-dialog {
     margin: 5px 0 0;
     color: var(--blue);
     font-size: 1.4rem;
-    font-weight: 800;
-}
-
-.case-dialog-delivery {
-    margin-bottom: 28px;
-}
-
-.case-dialog-delivery h3 {
-    margin-bottom: 12px;
-    font-size: 1rem;
-}
-
-.case-dialog-delivery ul {
-    display: grid;
-    gap: 8px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.case-dialog-delivery li {
-    position: relative;
-    padding-left: 25px;
-    color: var(--muted);
-    font-size: 0.88rem;
-}
-
-.case-dialog-delivery li::before {
-    content: "✓";
-    position: absolute;
-    top: 0;
-    left: 0;
-    color: var(--ok);
     font-weight: 800;
 }
 

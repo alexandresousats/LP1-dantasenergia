@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Dantas Contatos
  * Description: Recebe os envios do formulário de contato da Dantas Energia e organiza os leads com tags no painel.
- * Version: 1.0.0
+ * Version: 1.1.0
  * Author: Dantas Energia
  * Text Domain: dantas-contatos
  * Requires at least: 6.0
@@ -13,7 +13,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('DANTAS_CONTATOS_VERSION', '1.0.0');
+define('DANTAS_CONTATOS_VERSION', '1.1.0');
 define('DANTAS_CONTATOS_FILE', __FILE__);
 define('DANTAS_CONTATOS_POST_TYPE', 'dantas_contato');
 define('DANTAS_CONTATOS_TAXONOMY', 'dantas_contato_tag');
@@ -132,6 +132,7 @@ function dantas_contatos_activate()
 {
     dantas_contatos_register_post_type();
     dantas_contatos_seed_tags();
+    update_option('dantas_contatos_version', DANTAS_CONTATOS_VERSION, false);
     flush_rewrite_rules();
 }
 register_activation_hook(DANTAS_CONTATOS_FILE, 'dantas_contatos_activate');
@@ -141,6 +142,21 @@ function dantas_contatos_deactivate()
     flush_rewrite_rules();
 }
 register_deactivation_hook(DANTAS_CONTATOS_FILE, 'dantas_contatos_deactivate');
+
+/**
+ * Marca a versão instalada quando os arquivos são substituídos no WordPress.
+ * A 1.1.0 passa a gravar cidade e valor de energia como post meta; contatos antigos ficam sem esses campos.
+ */
+function dantas_contatos_maybe_upgrade()
+{
+    $installed = get_option('dantas_contatos_version', '0');
+    if (version_compare((string) $installed, DANTAS_CONTATOS_VERSION, '>=')) {
+        return;
+    }
+
+    update_option('dantas_contatos_version', DANTAS_CONTATOS_VERSION, false);
+}
+add_action('plugins_loaded', 'dantas_contatos_maybe_upgrade');
 
 /**
  * Grava o envio antes do tema enviar o e-mail e encerrar a requisição.
@@ -155,12 +171,14 @@ function dantas_contatos_capture()
         return;
     }
 
-    $nome     = isset($_POST['nome']) ? sanitize_text_field(wp_unslash($_POST['nome'])) : '';
-    $email    = isset($_POST['email']) ? sanitize_email(wp_unslash($_POST['email'])) : '';
-    $telefone = isset($_POST['telefone']) ? sanitize_text_field(wp_unslash($_POST['telefone'])) : '';
-    $mensagem = isset($_POST['mensagem']) ? sanitize_textarea_field(wp_unslash($_POST['mensagem'])) : '';
+    $nome          = isset($_POST['nome']) ? sanitize_text_field(wp_unslash($_POST['nome'])) : '';
+    $email         = isset($_POST['email']) ? sanitize_email(wp_unslash($_POST['email'])) : '';
+    $telefone      = isset($_POST['telefone']) ? sanitize_text_field(wp_unslash($_POST['telefone'])) : '';
+    $cidade        = isset($_POST['cidade']) ? sanitize_text_field(wp_unslash($_POST['cidade'])) : '';
+    $valor_energia = isset($_POST['valor_energia']) ? sanitize_text_field(wp_unslash($_POST['valor_energia'])) : '';
+    $mensagem      = isset($_POST['mensagem']) ? sanitize_textarea_field(wp_unslash($_POST['mensagem'])) : '';
 
-    if ('' === $nome || '' === $email || !is_email($email) || '' === $mensagem) {
+    if ('' === $nome || '' === $email || !is_email($email) || '' === $cidade || '' === $valor_energia || '' === $mensagem) {
         return;
     }
 
@@ -177,6 +195,8 @@ function dantas_contatos_capture()
 
     update_post_meta($post_id, '_dantas_email', $email);
     update_post_meta($post_id, '_dantas_telefone', $telefone);
+    update_post_meta($post_id, '_dantas_cidade', $cidade);
+    update_post_meta($post_id, '_dantas_valor_energia', $valor_energia);
 
     $term = get_term_by('name', 'Novo', DANTAS_CONTATOS_TAXONOMY);
     if (!$term || is_wp_error($term)) {
@@ -226,6 +246,8 @@ function dantas_contatos_admin_columns($columns)
         'title'            => __('Nome', 'dantas-contatos'),
         'dantas_email'     => __('E-mail', 'dantas-contatos'),
         'dantas_telefone'  => __('Telefone', 'dantas-contatos'),
+        'dantas_cidade'    => __('Cidade', 'dantas-contatos'),
+        'dantas_valor'     => __('Valor de Energia hoje', 'dantas-contatos'),
         'dantas_mensagem'  => __('Mensagem', 'dantas-contatos'),
         'dantas_tags'      => __('Tags', 'dantas-contatos'),
     );
@@ -250,6 +272,16 @@ function dantas_contatos_admin_column($column, $post_id)
         return;
     }
 
+    if ('dantas_cidade' === $column) {
+        echo dantas_contatos_plain($post_id, '_dantas_cidade'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+        return;
+    }
+
+    if ('dantas_valor' === $column) {
+        echo dantas_contatos_plain($post_id, '_dantas_valor_energia'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+        return;
+    }
+
     if ('dantas_mensagem' === $column) {
         $post = get_post($post_id);
         $text = $post ? wp_strip_all_tags($post->post_content) : '';
@@ -262,6 +294,20 @@ function dantas_contatos_admin_column($column, $post_id)
     }
 }
 add_action('manage_' . DANTAS_CONTATOS_POST_TYPE . '_posts_custom_column', 'dantas_contatos_admin_column', 10, 2);
+
+/**
+ * @param int    $post_id
+ * @param string $meta_key
+ */
+function dantas_contatos_plain($post_id, $meta_key)
+{
+    $value = trim((string) get_post_meta($post_id, $meta_key, true));
+    if ('' === $value) {
+        return '&mdash;';
+    }
+
+    return esc_html($value);
+}
 
 /**
  * @param string $telefone
@@ -377,7 +423,7 @@ function dantas_contatos_search_clauses($clauses, $query)
 
     global $wpdb;
     $like = '%' . $wpdb->esc_like($search) . '%';
-    $clauses['join']  .= " LEFT JOIN {$wpdb->postmeta} AS dantas_contato_meta ON ({$wpdb->posts}.ID = dantas_contato_meta.post_id AND dantas_contato_meta.meta_key IN ('_dantas_email','_dantas_telefone')) ";
+    $clauses['join']  .= " LEFT JOIN {$wpdb->postmeta} AS dantas_contato_meta ON ({$wpdb->posts}.ID = dantas_contato_meta.post_id AND dantas_contato_meta.meta_key IN ('_dantas_email','_dantas_telefone','_dantas_cidade','_dantas_valor_energia')) ";
     $clauses['where'] .= $wpdb->prepare(" AND ({$wpdb->posts}.post_title LIKE %s OR dantas_contato_meta.meta_value LIKE %s) ", $like, $like);
     $clauses['groupby'] = "{$wpdb->posts}.ID";
 
@@ -478,6 +524,14 @@ function dantas_contatos_render_details($post)
             <div>
                 <dt><?php esc_html_e('Telefone', 'dantas-contatos'); ?></dt>
                 <dd><?php echo dantas_contatos_phone_link($telefone); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></dd>
+            </div>
+            <div>
+                <dt><?php esc_html_e('Cidade', 'dantas-contatos'); ?></dt>
+                <dd><?php echo dantas_contatos_plain($post->ID, '_dantas_cidade'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></dd>
+            </div>
+            <div>
+                <dt><?php esc_html_e('Valor de Energia hoje', 'dantas-contatos'); ?></dt>
+                <dd><?php echo dantas_contatos_plain($post->ID, '_dantas_valor_energia'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></dd>
             </div>
             <div>
                 <dt><?php esc_html_e('Recebido em', 'dantas-contatos'); ?></dt>

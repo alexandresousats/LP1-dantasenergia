@@ -32,12 +32,14 @@ function dantas_handle_contact()
         $redirect('ok');
     }
 
-    $nome     = isset($_POST['nome']) ? sanitize_text_field(wp_unslash($_POST['nome'])) : '';
-    $email    = isset($_POST['email']) ? sanitize_email(wp_unslash($_POST['email'])) : '';
-    $telefone = isset($_POST['telefone']) ? sanitize_text_field(wp_unslash($_POST['telefone'])) : '';
-    $mensagem = isset($_POST['mensagem']) ? sanitize_textarea_field(wp_unslash($_POST['mensagem'])) : '';
+    $nome          = isset($_POST['nome']) ? sanitize_text_field(wp_unslash($_POST['nome'])) : '';
+    $email         = isset($_POST['email']) ? sanitize_email(wp_unslash($_POST['email'])) : '';
+    $telefone      = isset($_POST['telefone']) ? sanitize_text_field(wp_unslash($_POST['telefone'])) : '';
+    $cidade        = isset($_POST['cidade']) ? sanitize_text_field(wp_unslash($_POST['cidade'])) : '';
+    $valor_energia = isset($_POST['valor_energia']) ? sanitize_text_field(wp_unslash($_POST['valor_energia'])) : '';
+    $mensagem      = isset($_POST['mensagem']) ? sanitize_textarea_field(wp_unslash($_POST['mensagem'])) : '';
 
-    if ('' === $nome || '' === $email || !is_email($email) || '' === $mensagem) {
+    if ('' === $nome || '' === $email || !is_email($email) || '' === $cidade || '' === $valor_energia || '' === $mensagem) {
         $redirect('invalido');
     }
 
@@ -47,6 +49,8 @@ function dantas_handle_contact()
     $body  = '<p><strong>Nome:</strong> ' . esc_html($nome) . '</p>';
     $body .= '<p><strong>E-mail:</strong> ' . esc_html($email) . '</p>';
     $body .= '<p><strong>Telefone:</strong> ' . esc_html($telefone) . '</p>';
+    $body .= '<p><strong>Cidade:</strong> ' . esc_html($cidade) . '</p>';
+    $body .= '<p><strong>Valor de Energia hoje:</strong> ' . esc_html($valor_energia) . '</p>';
     $body .= '<p><strong>Mensagem:</strong><br>' . nl2br(esc_html($mensagem)) . '</p>';
 
     $headers = array(

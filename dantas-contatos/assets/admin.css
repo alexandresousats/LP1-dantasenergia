@@ -48,8 +48,13 @@
     color: #3d4a5c;
 }
 
+.column-dantas_cidade,
+.column-dantas_valor {
+    width: 12%;
+}
+
 .column-dantas_mensagem {
-    width: 24%;
+    width: 18%;
 }
 
 .column-dantas_tags {

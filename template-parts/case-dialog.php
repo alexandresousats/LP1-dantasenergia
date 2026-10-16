@@ -34,15 +34,10 @@ if (!$case_media) {
         }
     }
 }
-$case_media       = array_values($case_media);
+$case_media = array_values(array_filter($case_media, function ($item) {
+    return isset($item['type'], $item['src']) && 'image' === $item['type'] && '' !== $item['src'];
+}));
 $case_media_count = count($case_media);
-$case_has_video   = false;
-foreach ($case_media as $case_item) {
-    if (isset($case_item['type']) && 'video' === $case_item['type']) {
-        $case_has_video = true;
-        break;
-    }
-}
 $case_cover = $case_media ? $case_media[0]['src'] : '';
 $case_alt   = $case['company'] . ' — ' . $case['service'];
 ?>
@@ -54,9 +49,6 @@ $case_alt   = $case['company'] . ' — ' . $case['service'];
         <figure class="case-dialog-media"<?php echo $case_media_count > 1 ? ' data-case-gallery' : ''; ?>>
             <img class="case-dialog-blur" data-case-gallery-blur src="<?php echo esc_url($case_cover); ?>" alt="" aria-hidden="true" width="800" height="560">
             <img class="case-dialog-photo" data-case-gallery-image src="<?php echo esc_url($case_cover); ?>" alt="<?php echo esc_attr($case_alt); ?>" width="800" height="560">
-            <?php if ($case_has_video) : ?>
-                <video class="case-dialog-video" data-case-gallery-video controls playsinline preload="none" hidden></video>
-            <?php endif; ?>
             <?php if ($case_media_count > 1) : ?>
                 <button class="case-dialog-gallery-nav case-dialog-gallery-prev" type="button" data-case-gallery-prev aria-label="<?php esc_attr_e('Anterior', 'dantasenergia'); ?>">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
@@ -64,37 +56,18 @@ $case_alt   = $case['company'] . ' — ' . $case['service'];
                 <button class="case-dialog-gallery-nav case-dialog-gallery-next" type="button" data-case-gallery-next aria-label="<?php esc_attr_e('Próximo', 'dantasenergia'); ?>">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
                 </button>
-                <div class="case-dialog-thumbs" role="tablist" aria-label="<?php esc_attr_e('Fotos e vídeos do projeto', 'dantasenergia'); ?>">
-                    <?php
-                    $photo_number = 0;
-                    $video_number = 0;
-                    foreach ($case_media as $media_index => $media_item) :
-                        $is_video = isset($media_item['type']) && 'video' === $media_item['type'];
-                        if ($is_video) {
-                            $video_number++;
-                            $thumb_label = sprintf(/* translators: %d: video number */ __('Vídeo %d', 'dantasenergia'), $video_number);
-                        } else {
-                            $photo_number++;
-                            $thumb_label = sprintf(/* translators: %d: photo number */ __('Foto %d', 'dantasenergia'), $photo_number);
-                        }
-                        ?>
+                <div class="case-dialog-thumbs" role="tablist" aria-label="<?php esc_attr_e('Fotos do projeto', 'dantasenergia'); ?>">
+                    <?php foreach ($case_media as $media_index => $media_item) : ?>
                         <button
                             type="button"
                             role="tab"
-                            class="case-dialog-thumb<?php echo $is_video ? ' is-video' : ''; ?><?php echo 0 === $media_index ? ' is-active' : ''; ?>"
+                            class="case-dialog-thumb<?php echo 0 === $media_index ? ' is-active' : ''; ?>"
                             data-case-gallery-thumb
-                            data-type="<?php echo esc_attr($is_video ? 'video' : 'image'); ?>"
                             data-src="<?php echo esc_url($media_item['src']); ?>"
-                            aria-label="<?php echo esc_attr($thumb_label); ?>"
+                            aria-label="<?php echo esc_attr(sprintf(/* translators: %d: photo number */ __('Foto %d', 'dantasenergia'), $media_index + 1)); ?>"
                             aria-selected="<?php echo 0 === $media_index ? 'true' : 'false'; ?>"
                         >
-                            <?php if ($is_video) : ?>
-                                <span class="case-dialog-thumb-play" aria-hidden="true">
-                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5-11-6.5z"/></svg>
-                                </span>
-                            <?php else : ?>
-                                <img src="<?php echo esc_url($media_item['src']); ?>" alt="" width="96" height="72" loading="lazy">
-                            <?php endif; ?>
+                            <img src="<?php echo esc_url($media_item['src']); ?>" alt="" width="96" height="72" loading="lazy">
                         </button>
                     <?php endforeach; ?>
                 </div>
@@ -110,21 +83,18 @@ $case_alt   = $case['company'] . ' — ' . $case['service'];
                     <span><?php echo esc_html($case['location']); ?></span>
                 </p>
             <?php endif; ?>
-            <p class="case-dialog-lead"><?php echo esc_html($case['detail']); ?></p>
             <dl class="case-dialog-stats">
                 <div>
                     <dt><?php esc_html_e('Potência do Sistema', 'dantasenergia'); ?></dt>
                     <dd><?php echo esc_html($case['generation']); ?></dd>
                 </div>
+                <?php if (!empty($case['tag'])) : ?>
+                    <div>
+                        <dt><?php esc_html_e('Nome do sistema', 'dantasenergia'); ?></dt>
+                        <dd><?php echo esc_html($case['tag']); ?></dd>
+                    </div>
+                <?php endif; ?>
             </dl>
-            <div class="case-dialog-delivery">
-                <h3><?php esc_html_e('O que fez parte do projeto', 'dantasenergia'); ?></h3>
-                <ul>
-                    <li><?php esc_html_e('Análise técnica e dimensionamento personalizado', 'dantasenergia'); ?></li>
-                    <li><?php esc_html_e('Instalação por equipe especializada', 'dantasenergia'); ?></li>
-                    <li><?php esc_html_e('Monitoramento e suporte pós-instalação', 'dantasenergia'); ?></li>
-                </ul>
-            </div>
             <a class="btn btn-primary case-dialog-cta" href="<?php echo esc_url($form_url); ?>"><?php esc_html_e('Quero um projeto assim', 'dantasenergia'); ?></a>
         </div>
     </div>

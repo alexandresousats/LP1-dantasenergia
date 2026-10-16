@@ -737,7 +737,7 @@ $contato_status = isset($_GET['contato']) ? sanitize_key(wp_unslash($_GET['conta
                 <?php if ('ok' === $contato_status) : ?>
                     <p class="form-notice form-notice-ok" role="status"><?php esc_html_e('Mensagem enviada. Em breve falamos com você.', 'dantasenergia'); ?></p>
                 <?php elseif ('invalido' === $contato_status) : ?>
-                    <p class="form-notice form-notice-err" role="alert"><?php esc_html_e('Preencha nome, e-mail válido e mensagem.', 'dantasenergia'); ?></p>
+                    <p class="form-notice form-notice-err" role="alert"><?php esc_html_e('Preencha nome, e-mail válido, cidade, valor de energia e mensagem.', 'dantasenergia'); ?></p>
                 <?php elseif ('erro' === $contato_status) : ?>
                     <p class="form-notice form-notice-err" role="alert"><?php esc_html_e('Não foi possível enviar. Tente de novo ou use o WhatsApp.', 'dantasenergia'); ?></p>
                 <?php endif; ?>
@@ -757,9 +757,17 @@ $contato_status = isset($_GET['contato']) ? sanitize_key(wp_unslash($_GET['conta
                         <span><?php esc_html_e('E-mail', 'dantasenergia'); ?></span>
                         <input type="email" name="email" required maxlength="120" autocomplete="email">
                     </label>
-                    <label class="contact-field contact-field-wide">
+                    <label class="contact-field">
                         <span><?php esc_html_e('Telefone', 'dantasenergia'); ?></span>
                         <input type="tel" name="telefone" maxlength="30" autocomplete="tel">
+                    </label>
+                    <label class="contact-field">
+                        <span><?php esc_html_e('Cidade', 'dantasenergia'); ?></span>
+                        <input type="text" name="cidade" required maxlength="120" autocomplete="address-level2">
+                    </label>
+                    <label class="contact-field contact-field-wide">
+                        <span><?php esc_html_e('Valor de Energia hoje', 'dantasenergia'); ?></span>
+                        <input type="text" name="valor_energia" required maxlength="40" placeholder="<?php esc_attr_e('Ex.: R$ 450,00', 'dantasenergia'); ?>" autocomplete="off">
                     </label>
                     <label class="contact-field contact-field-wide">
                         <span><?php esc_html_e('Mensagem', 'dantasenergia'); ?></span>

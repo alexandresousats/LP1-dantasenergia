@@ -489,43 +489,18 @@
         if (gallery) {
             var galleryImage = gallery.querySelector("[data-case-gallery-image]");
             var galleryBlur = gallery.querySelector("[data-case-gallery-blur]");
-            var galleryVideo = gallery.querySelector("[data-case-gallery-video]");
             var galleryThumbs = Array.prototype.slice.call(gallery.querySelectorAll("[data-case-gallery-thumb]"));
             var galleryIndex = 0;
-
-            var pauseGalleryVideo = function () {
-                if (!galleryVideo) {
-                    return;
-                }
-                galleryVideo.pause();
-                galleryVideo.removeAttribute("src");
-                galleryVideo.load();
-                galleryVideo.hidden = true;
-                gallery.classList.remove("is-showing-video");
-            };
 
             var showGalleryPhoto = function (next) {
                 if (!galleryThumbs.length || !galleryImage) {
                     return;
                 }
                 galleryIndex = (next + galleryThumbs.length) % galleryThumbs.length;
-                var thumb = galleryThumbs[galleryIndex];
-                var nextSrc = thumb.getAttribute("data-src");
-                var nextType = thumb.getAttribute("data-type") || "image";
-                if ("video" === nextType && galleryVideo) {
-                    galleryImage.hidden = true;
-                    gallery.classList.add("is-showing-video");
-                    galleryVideo.hidden = false;
-                    if (galleryVideo.getAttribute("src") !== nextSrc) {
-                        galleryVideo.src = nextSrc;
-                    }
-                } else {
-                    pauseGalleryVideo();
-                    galleryImage.hidden = false;
-                    galleryImage.src = nextSrc;
-                    if (galleryBlur) {
-                        galleryBlur.src = nextSrc;
-                    }
+                var nextSrc = galleryThumbs[galleryIndex].getAttribute("data-src");
+                galleryImage.src = nextSrc;
+                if (galleryBlur) {
+                    galleryBlur.src = nextSrc;
                 }
                 galleryThumbs.forEach(function (item, thumbIndex) {
                     var active = thumbIndex === galleryIndex;
