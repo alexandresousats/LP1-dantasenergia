@@ -79,6 +79,75 @@ $contato_status = isset($_GET['contato']) ? sanitize_key(wp_unslash($_GET['conta
         </div>
     </section>
 
+    <?php
+    $video = dantas_promo_video_source();
+    $video_title = dantas_mod('dantas_video_title', 'Veja a energia solar em operação');
+    $video_cta = dantas_mod('dantas_video_cta', 'Solicitar orçamento grátis');
+    $video_poster = dantas_mod('dantas_hero_bg', '');
+    ?>
+    <section class="video-section is-ready" id="video" data-reveal aria-label="<?php echo esc_attr($video_title); ?>">
+        <div class="container">
+            <?php
+            $video_provider = ($video && !empty($video['provider'])) ? $video['provider'] : 'none';
+            $video_state_class = 'is-paused is-unmuted is-controls-visible';
+            ?>
+            <div class="video-frame <?php echo esc_attr($video_state_class); ?>" data-video-provider="<?php echo esc_attr($video_provider); ?>">
+                <?php if ($video && 'embed' === $video['type']) : ?>
+                    <iframe class="video-embed" src="<?php echo esc_url($video['src']); ?>" title="<?php echo esc_attr($video_title); ?>" allow="autoplay; encrypted-media; fullscreen; picture-in-picture; playsinline" allowfullscreen></iframe>
+                <?php elseif ($video && 'file' === $video['type']) : ?>
+                    <video class="video-player" loop playsinline webkit-playsinline preload="auto" disablepictureinpicture controlslist="nodownload nofullscreen noremoteplayback"<?php if ('' !== $video_poster) : ?> poster="<?php echo esc_url($video_poster); ?>"<?php endif; ?>>
+                        <source src="<?php echo esc_url($video['src']); ?>" type="video/mp4">
+                    </video>
+                <?php else : ?>
+                    <div class="video-fallback" aria-hidden="true"></div>
+                <?php endif; ?>
+                <div class="video-controls">
+                    <button
+                        type="button"
+                        class="video-play-btn"
+                        aria-label="<?php esc_attr_e('Reproduzir vídeo', 'dantasenergia'); ?>"
+                        aria-pressed="false"
+                        data-label-play="<?php esc_attr_e('Reproduzir vídeo', 'dantasenergia'); ?>"
+                        data-label-pause="<?php esc_attr_e('Pausar vídeo', 'dantasenergia'); ?>"
+                    >
+                        <svg class="video-icon video-icon-play" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M6.5 6.2v11.6Q6.5 19 7.54 18.4l9.92-5.8q1.04-.6 0-1.2L7.54 5.6Q6.5 5 6.5 6.2Z" fill="currentColor"/>
+                        </svg>
+                        <svg class="video-icon video-icon-pause" viewBox="0 0 24 24" aria-hidden="true">
+                            <rect x="6" y="5" width="4" height="14" rx="1.4" fill="currentColor"/>
+                            <rect x="14" y="5" width="4" height="14" rx="1.4" fill="currentColor"/>
+                        </svg>
+                    </button>
+                    <button
+                        type="button"
+                        class="video-audio-btn"
+                        aria-label="<?php esc_attr_e('Desativar áudio do vídeo', 'dantasenergia'); ?>"
+                        aria-pressed="true"
+                        data-label-unmute="<?php esc_attr_e('Ativar áudio do vídeo', 'dantasenergia'); ?>"
+                        data-label-mute="<?php esc_attr_e('Desativar áudio do vídeo', 'dantasenergia'); ?>"
+                        data-text-unmute="<?php esc_attr_e('Ativar áudio', 'dantasenergia'); ?>"
+                        data-text-mute="<?php esc_attr_e('Desativar áudio', 'dantasenergia'); ?>"
+                    >
+                        <svg class="video-icon video-icon-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+                            <line x1="22" y1="9" x2="16" y2="15"/>
+                            <line x1="16" y1="9" x2="22" y2="15"/>
+                        </svg>
+                        <svg class="video-icon video-icon-unmuted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+                            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                        </svg>
+                        <span class="video-audio-label"><?php esc_html_e('Desativar áudio', 'dantasenergia'); ?></span>
+                    </button>
+                </div>
+            </div>
+            <div class="video-cta-wrap">
+                <a class="btn btn-primary video-cta-action" href="#formulario"><?php echo esc_html($video_cta); ?></a>
+            </div>
+        </div>
+    </section>
+
     <section class="stats is-ready" data-stats aria-label="<?php esc_attr_e('Números', 'dantasenergia'); ?>">
         <div class="container">
             <div class="stats-grid">
@@ -118,36 +187,6 @@ $contato_status = isset($_GET['contato']) ? sanitize_key(wp_unslash($_GET['conta
             }
         </style>
     </noscript>
-
-    <?php
-    $video = dantas_promo_video_source();
-    $video_title = dantas_mod('dantas_video_title', 'Veja a energia solar em operação');
-    $video_cta = dantas_mod('dantas_video_cta', 'Solicitar orçamento grátis');
-    $video_poster = dantas_mod('dantas_hero_bg', '');
-    ?>
-    <section class="video-section is-ready" id="video" data-reveal>
-        <div class="container">
-            <?php if ($video_title) : ?>
-                <header class="section-head video-head" data-reveal-item>
-                    <h2><?php echo esc_html($video_title); ?></h2>
-                </header>
-            <?php endif; ?>
-            <div class="video-frame">
-                <?php if ($video && 'embed' === $video['type']) : ?>
-                    <iframe class="video-embed" src="<?php echo esc_url($video['src']); ?>" title="<?php echo esc_attr($video_title); ?>" allow="autoplay; encrypted-media; fullscreen; picture-in-picture; playsinline" allowfullscreen></iframe>
-                <?php elseif ($video && 'file' === $video['type']) : ?>
-                    <video class="video-player" autoplay muted loop playsinline webkit-playsinline preload="auto" disablepictureinpicture controlslist="nodownload nofullscreen noremoteplayback"<?php if ('' !== $video_poster) : ?> poster="<?php echo esc_url($video_poster); ?>"<?php endif; ?>>
-                        <source src="<?php echo esc_url($video['src']); ?>" type="video/mp4">
-                    </video>
-                <?php else : ?>
-                    <div class="video-fallback" aria-hidden="true"></div>
-                <?php endif; ?>
-            </div>
-            <div class="video-cta-wrap">
-                <a class="btn btn-primary video-cta-action" href="#formulario"><?php echo esc_html($video_cta); ?></a>
-            </div>
-        </div>
-    </section>
 
     <?php
     $about_image = dantas_mod('dantas_about_image', '');

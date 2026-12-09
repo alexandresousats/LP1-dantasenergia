@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('DANTAS_VERSION', '1.46.0');
+define('DANTAS_VERSION', '1.48.6');
 define('DANTAS_CLIENT_LOGOS_MAX', 16);
 define('DANTAS_CASES_MAX', 8);
 define('DANTAS_CASE_EXTRA_PHOTOS', 4);
@@ -213,7 +213,7 @@ function dantas_promo_video_source()
 {
     $link = dantas_mod('dantas_video_url', '');
     if ('' !== $link) {
-        return dantas_parse_video_link($link);
+        return dantas_parse_video_link($link, false);
     }
 
     $file_url = dantas_promo_video_url();
@@ -222,18 +222,20 @@ function dantas_promo_video_source()
     }
 
     return array(
-        'type' => 'file',
-        'src'  => $file_url,
+        'type'     => 'file',
+        'provider' => 'file',
+        'src'      => $file_url,
     );
 }
 
 /**
  * Interpreta YouTube, Vimeo ou arquivo direto.
  *
- * @param string $url Video URL.
- * @return array{type: string, src: string}|null
+ * @param string $url        Video URL.
+ * @param bool   $background Se true, configura embed como vídeo de fundo mudo.
+ * @return array{type: string, provider: string, src: string}|null
  */
-function dantas_parse_video_link($url)
+function dantas_parse_video_link($url, $background = true)
 {
     $url = trim($url);
     if ('' === $url) {
@@ -241,26 +243,34 @@ function dantas_parse_video_link($url)
     }
 
     if (preg_match('~(?:youtu\.be/|youtube(?:-nocookie)?\.com/(?:watch\?(?:.*&)?v=|embed/|shorts/))([A-Za-z0-9_-]{6,})~', $url, $match)) {
-        $id = $match[1];
+        $id       = $match[1];
+        $autoplay = $background ? '1' : '0';
+        $mute     = $background ? '1' : '0';
 
         return array(
-            'type' => 'embed',
-            'src'  => 'https://www.youtube.com/embed/' . rawurlencode($id) . '?autoplay=1&mute=1&loop=1&playlist=' . rawurlencode($id) . '&controls=0&disablekb=1&fs=0&rel=0&modestbranding=1&iv_load_policy=3&playsinline=1&enablejsapi=1',
+            'type'     => 'embed',
+            'provider' => 'youtube',
+            'src'      => 'https://www.youtube.com/embed/' . rawurlencode($id) . '?autoplay=' . $autoplay . '&mute=' . $mute . '&loop=1&playlist=' . rawurlencode($id) . '&controls=0&disablekb=1&fs=0&rel=0&modestbranding=1&iv_load_policy=3&playsinline=1&enablejsapi=1',
         );
     }
 
     if (preg_match('~vimeo\.com/(?:video/)?(\d+)~', $url, $match)) {
-        $id = $match[1];
+        $id    = $match[1];
+        $query = $background
+            ? 'autoplay=1&muted=1&loop=1&background=1&controls=0&title=0&byline=0&portrait=0'
+            : 'autoplay=0&muted=0&loop=1&controls=0&title=0&byline=0&portrait=0&dnt=1&api=1';
 
         return array(
-            'type' => 'embed',
-            'src'  => 'https://player.vimeo.com/video/' . rawurlencode($id) . '?autoplay=1&muted=1&loop=1&background=1&controls=0&title=0&byline=0&portrait=0',
+            'type'     => 'embed',
+            'provider' => 'vimeo',
+            'src'      => 'https://player.vimeo.com/video/' . rawurlencode($id) . '?' . $query,
         );
     }
 
     return array(
-        'type' => 'file',
-        'src'  => $url,
+        'type'     => 'file',
+        'provider' => 'file',
+        'src'      => $url,
     );
 }
 

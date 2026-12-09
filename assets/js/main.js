@@ -192,36 +192,40 @@
     });
 
     var videoCta = document.querySelector(".video-cta-action");
-    var inlineVideos = Array.prototype.slice.call(document.querySelectorAll("video.hero-bg-video, video.video-player"));
-    var videoEmbeds = Array.prototype.slice.call(document.querySelectorAll("iframe.hero-bg-embed, iframe.video-embed"));
+    var heroVideos = Array.prototype.slice.call(document.querySelectorAll("video.hero-bg-video"));
+    var heroEmbeds = Array.prototype.slice.call(document.querySelectorAll("iframe.hero-bg-embed"));
 
-    var playInlineVideo = function (el) {
+    var playInlineVideo = function (el, preserveAudio) {
         if (!el || el.tagName !== "VIDEO") {
             return;
         }
 
-        el.muted = true;
-        el.defaultMuted = true;
+        if (!preserveAudio) {
+            el.muted = true;
+            el.defaultMuted = true;
+        }
         el.setAttribute("playsinline", "");
         el.setAttribute("webkit-playsinline", "");
         el.playsInline = true;
 
         var playPromise = el.play();
         if (playPromise && typeof playPromise.catch === "function") {
-            playPromise.catch(function () {});
+            playPromise.catch(function () { });
         }
     };
 
-    var playInlineVideos = function () {
-        inlineVideos.forEach(playInlineVideo);
+    var playHeroVideos = function () {
+        heroVideos.forEach(function (el) {
+            playInlineVideo(el, false);
+        });
     };
 
-    playInlineVideos();
+    playHeroVideos();
 
     var reduceHeroVideoMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     var heroVideoIsMobile = window.matchMedia && window.matchMedia("(max-width: 960px)").matches;
 
-    document.querySelectorAll("video.hero-bg-video").forEach(function (el) {
+    heroVideos.forEach(function (el) {
         if (reduceHeroVideoMotion || heroVideoIsMobile) {
             el.pause();
             el.removeAttribute("autoplay");
@@ -276,8 +280,8 @@
 
             try {
                 other.currentTime = 0;
-            } catch (err) {}
-            playInlineVideo(other);
+            } catch (err) { }
+            playInlineVideo(other, false);
             other.classList.remove("is-fading");
             current.classList.add("is-fading");
 
@@ -285,7 +289,7 @@
                 try {
                     current.pause();
                     current.currentTime = 0;
-                } catch (err) {}
+                } catch (err) { }
 
                 var swap = current;
                 current = other;
@@ -325,11 +329,13 @@
         });
     });
 
-    if (typeof IntersectionObserver === "function") {
-        var mediaObserver = new IntersectionObserver(function (entries) {
+    if (typeof IntersectionObserver === "function" && heroVideos.length) {
+        var heroMediaObserver = new IntersectionObserver(function (entries) {
             entries.forEach(function (entry) {
                 if (entry.isIntersecting && entry.target.tagName === "VIDEO") {
-                    playInlineVideo(entry.target);
+                    if (!reduceHeroVideoMotion && !heroVideoIsMobile) {
+                        playInlineVideo(entry.target, false);
+                    }
                 }
             });
         }, {
@@ -337,15 +343,17 @@
             rootMargin: "80px 0px 80px 0px"
         });
 
-        inlineVideos.forEach(function (el) {
-            mediaObserver.observe(el);
+        heroVideos.forEach(function (el) {
+            heroMediaObserver.observe(el);
         });
     }
 
     ["touchstart", "click"].forEach(function (evt) {
         window.addEventListener(evt, function () {
-            playInlineVideos();
-            videoEmbeds.forEach(function (iframe) {
+            if (!reduceHeroVideoMotion && !heroVideoIsMobile) {
+                playHeroVideos();
+            }
+            heroEmbeds.forEach(function (iframe) {
                 var src = iframe.getAttribute("src") || "";
                 if (!src || iframe.dataset.mobileReady === "1") {
                     return;
@@ -355,6 +363,550 @@
                 iframe.src = src;
             });
         }, { once: true, passive: true });
+    });
+
+    document.querySelectorAll(".video-frame").forEach(function (frame) {
+        var controlsOverlay = frame.querySelector(".video-controls");
+        var playBtn = frame.querySelector(".video-play-btn");
+        var audioBtn = frame.querySelector(".video-audio-btn");
+        if (!controlsOverlay || !playBtn || !audioBtn) {
+            return;
+        }
+
+        var audioLabelEl = audioBtn.querySelector(".video-audio-label");
+        var videoEl = frame.querySelector("video.video-player");
+        var embedEl = frame.querySelector("iframe.video-embed");
+        var provider = frame.getAttribute("data-video-provider") || "none";
+
+        var isPlaying = false;
+        var isMuted = false;
+        var userPaused = false;
+        var userAudioChoice = false;
+        var autoplayFallbackMuted = false;
+        var inViewport = false;
+        var embedLoaded = false;
+        var hideTimer = null;
+        var audioHideTimer = null;
+
+        var hasFinePointer = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+        var isPlayFocusVisible = function () {
+            try {
+                return playBtn.matches(":focus-visible");
+            } catch (err) {
+                return document.activeElement === playBtn;
+            }
+        };
+
+        var isAudioFocusVisible = function () {
+            try {
+                return audioBtn.matches(":focus-visible");
+            } catch (err) {
+                return document.activeElement === audioBtn;
+            }
+        };
+
+        var clearHideTimer = function () {
+            if (hideTimer) {
+                window.clearTimeout(hideTimer);
+                hideTimer = null;
+            }
+        };
+
+        var clearAudioHideTimer = function () {
+            if (audioHideTimer) {
+                window.clearTimeout(audioHideTimer);
+                audioHideTimer = null;
+            }
+        };
+
+        var scheduleAudioHide = function () {
+            clearAudioHideTimer();
+            if (isPlaying && !autoplayFallbackMuted) {
+                audioHideTimer = window.setTimeout(function () {
+                    var isAudioHovered = hasFinePointer && audioBtn.matches(":hover");
+                    if (isPlaying && !autoplayFallbackMuted && !isAudioHovered && !isAudioFocusVisible()) {
+                        frame.classList.remove("is-audio-visible");
+                    }
+                }, 3000);
+            }
+        };
+
+        var revealAudioControl = function () {
+            frame.classList.add("is-audio-visible");
+            scheduleAudioHide();
+        };
+
+        var showControlsTemporarily = function () {
+            frame.classList.add("is-controls-visible");
+            clearHideTimer();
+            if (isPlaying) {
+                hideTimer = window.setTimeout(function () {
+                    var isHovered = hasFinePointer && frame.matches(":hover");
+                    if (isPlaying && !isHovered && !isPlayFocusVisible()) {
+                        frame.classList.remove("is-controls-visible");
+                    }
+                }, 2400);
+            }
+        };
+
+        var syncUI = function () {
+            frame.classList.toggle("is-playing", isPlaying);
+            frame.classList.toggle("is-paused", !isPlaying);
+            frame.classList.toggle("is-muted", isMuted);
+            frame.classList.toggle("is-unmuted", !isMuted);
+
+            var playLabel = playBtn.getAttribute("data-label-play") || "Reproduzir vídeo";
+            var pauseLabel = playBtn.getAttribute("data-label-pause") || "Pausar vídeo";
+            playBtn.setAttribute("aria-label", isPlaying ? pauseLabel : playLabel);
+            playBtn.setAttribute("aria-pressed", isPlaying ? "true" : "false");
+
+            var unmuteLabel = audioBtn.getAttribute("data-label-unmute") || "Ativar áudio do vídeo";
+            var muteLabel = audioBtn.getAttribute("data-label-mute") || "Desativar áudio do vídeo";
+            var unmuteText = audioBtn.getAttribute("data-text-unmute") || "Ativar áudio";
+            var muteText = audioBtn.getAttribute("data-text-mute") || "Desativar áudio";
+
+            audioBtn.setAttribute("aria-label", isMuted ? unmuteLabel : muteLabel);
+            audioBtn.setAttribute("aria-pressed", isMuted ? "false" : "true");
+            if (audioLabelEl) {
+                audioLabelEl.textContent = isMuted ? unmuteText : muteText;
+            }
+
+            if (!isPlaying) {
+                clearHideTimer();
+                frame.classList.add("is-controls-visible");
+            }
+        };
+
+        var sendEmbedCommand = function (action) {
+            if (!embedEl || !embedEl.contentWindow) {
+                return;
+            }
+
+            if (provider === "youtube") {
+                var ytMap = {
+                    play: "playVideo",
+                    pause: "pauseVideo",
+                    mute: "mute",
+                    unmute: "unMute"
+                };
+                var ytFunc = ytMap[action];
+                if (ytFunc) {
+                    embedEl.contentWindow.postMessage(JSON.stringify({
+                        event: "command",
+                        func: ytFunc,
+                        args: []
+                    }), "*");
+                }
+                if (action === "unmute") {
+                    embedEl.contentWindow.postMessage(JSON.stringify({
+                        event: "command",
+                        func: "setVolume",
+                        args: [100]
+                    }), "*");
+                }
+            } else if (provider === "vimeo") {
+                if (action === "play" || action === "pause") {
+                    embedEl.contentWindow.postMessage(JSON.stringify({
+                        method: action
+                    }), "*");
+                } else if (action === "mute") {
+                    embedEl.contentWindow.postMessage(JSON.stringify({
+                        method: "setMuted",
+                        value: true
+                    }), "*");
+                    embedEl.contentWindow.postMessage(JSON.stringify({
+                        method: "setVolume",
+                        value: 0
+                    }), "*");
+                } else if (action === "unmute") {
+                    embedEl.contentWindow.postMessage(JSON.stringify({
+                        method: "setMuted",
+                        value: false
+                    }), "*");
+                    embedEl.contentWindow.postMessage(JSON.stringify({
+                        method: "setVolume",
+                        value: 1
+                    }), "*");
+                }
+            }
+        };
+
+        var togglePlay = function () {
+            if (videoEl) {
+                if (autoplayFallbackMuted && !videoEl.paused && videoEl.muted) {
+                    autoplayFallbackMuted = false;
+                    userAudioChoice = true;
+                    removeGestureUnlock();
+                    videoEl.muted = false;
+                    videoEl.defaultMuted = false;
+                    if (videoEl.volume === 0) {
+                        videoEl.volume = 1;
+                    }
+                    isPlaying = true;
+                    isMuted = false;
+                    syncUI();
+                    showControlsTemporarily();
+                    return;
+                }
+
+                if (videoEl.paused || videoEl.ended) {
+                    userPaused = false;
+                    autoplayFallbackMuted = false;
+                    removeGestureUnlock();
+                    if (!userAudioChoice) {
+                        videoEl.muted = false;
+                        videoEl.defaultMuted = false;
+                        if (videoEl.volume === 0) {
+                            videoEl.volume = 1;
+                        }
+                    }
+                    var promise = videoEl.play();
+                    if (promise && typeof promise.catch === "function") {
+                        promise.catch(function () {
+                            isPlaying = false;
+                            syncUI();
+                        });
+                    }
+                    isPlaying = true;
+                    isMuted = Boolean(videoEl.muted || videoEl.volume === 0);
+                    syncUI();
+                    showControlsTemporarily();
+                } else {
+                    userPaused = true;
+                    videoEl.pause();
+                    isPlaying = false;
+                    syncUI();
+                }
+                return;
+            }
+
+            if (embedEl) {
+                isPlaying = !isPlaying;
+                userPaused = !isPlaying;
+                if (isPlaying && !isMuted) {
+                    sendEmbedCommand("unmute");
+                }
+                sendEmbedCommand(isPlaying ? "play" : "pause");
+                syncUI();
+                if (isPlaying) {
+                    showControlsTemporarily();
+                }
+                return;
+            }
+
+            isPlaying = !isPlaying;
+            syncUI();
+            if (isPlaying) {
+                showControlsTemporarily();
+            }
+        };
+
+        var toggleAudio = function () {
+            userAudioChoice = true;
+            autoplayFallbackMuted = false;
+            removeGestureUnlock();
+
+            if (videoEl) {
+                var nextMuted = !videoEl.muted;
+                videoEl.muted = nextMuted;
+                videoEl.defaultMuted = nextMuted;
+                if (!nextMuted && videoEl.volume === 0) {
+                    videoEl.volume = 1;
+                }
+                isMuted = Boolean(videoEl.muted || videoEl.volume === 0);
+                syncUI();
+                showControlsTemporarily();
+                return;
+            }
+
+            if (embedEl) {
+                isMuted = !isMuted;
+                sendEmbedCommand(isMuted ? "mute" : "unmute");
+                syncUI();
+                showControlsTemporarily();
+                return;
+            }
+
+            isMuted = !isMuted;
+            syncUI();
+        };
+
+        var removeGestureUnlock = function () {
+            window.removeEventListener("pointerdown", unlockAudioOnGesture);
+            window.removeEventListener("touchstart", unlockAudioOnGesture);
+            window.removeEventListener("keydown", unlockAudioOnGesture);
+        };
+
+        var unlockAudioOnGesture = function (event) {
+            if (event && event.target && event.target.closest && event.target.closest(".video-frame")) {
+                return;
+            }
+            removeGestureUnlock();
+
+            if (videoEl && !userAudioChoice) {
+                if (inViewport) {
+                    autoplayFallbackMuted = false;
+                    videoEl.muted = false;
+                    videoEl.defaultMuted = false;
+                    if (videoEl.volume === 0) {
+                        videoEl.volume = 1;
+                    }
+                    isMuted = Boolean(videoEl.muted || videoEl.volume === 0);
+                    if (!userPaused && videoEl.paused) {
+                        var retryPlay = videoEl.play();
+                        if (retryPlay && typeof retryPlay.catch === "function") {
+                            retryPlay.catch(function () {});
+                        }
+                    }
+                    syncUI();
+                    scheduleAudioHide();
+                } else {
+                    autoplayFallbackMuted = false;
+                    videoEl.muted = false;
+                    videoEl.defaultMuted = false;
+                    if (videoEl.volume === 0) {
+                        videoEl.volume = 1;
+                    }
+                    var primePromise = videoEl.play();
+                    if (primePromise && typeof primePromise.then === "function") {
+                        primePromise.then(function () {
+                            if (!inViewport || userPaused) {
+                                videoEl.pause();
+                            }
+                        }).catch(function () {});
+                    }
+                }
+            } else if (embedEl && inViewport && !userAudioChoice && !userPaused) {
+                sendEmbedCommand("unmute");
+                sendEmbedCommand("play");
+            }
+        };
+
+        var startPromoAutoplay = function () {
+            if (!videoEl || userPaused || !inViewport) {
+                return;
+            }
+
+            if (!userAudioChoice) {
+                videoEl.muted = false;
+                videoEl.defaultMuted = false;
+                if (videoEl.volume === 0) {
+                    videoEl.volume = 1;
+                }
+            }
+
+            var playPromise = videoEl.play();
+            if (playPromise && typeof playPromise.then === "function") {
+                playPromise.then(function () {
+                    if (!inViewport || userPaused) {
+                        videoEl.pause();
+                        return;
+                    }
+                    autoplayFallbackMuted = false;
+                    isPlaying = true;
+                    isMuted = Boolean(videoEl.muted || videoEl.volume === 0);
+                    syncUI();
+                }).catch(function () {
+                    if (!inViewport || userPaused) {
+                        return;
+                    }
+                    if (!userAudioChoice && !videoEl.muted) {
+                        autoplayFallbackMuted = true;
+                        videoEl.muted = true;
+                        videoEl.defaultMuted = true;
+                        var mutedPromise = videoEl.play();
+                        if (mutedPromise && typeof mutedPromise.catch === "function") {
+                            mutedPromise.catch(function () {
+                                isPlaying = !videoEl.paused;
+                                syncUI();
+                            });
+                        }
+                        isMuted = true;
+                        syncUI();
+                        clearAudioHideTimer();
+                        frame.classList.add("is-audio-visible");
+                        window.addEventListener("pointerdown", unlockAudioOnGesture, { passive: true });
+                        window.addEventListener("touchstart", unlockAudioOnGesture, { passive: true });
+                        window.addEventListener("keydown", unlockAudioOnGesture, { passive: true });
+                    } else {
+                        isPlaying = !videoEl.paused;
+                        syncUI();
+                    }
+                });
+            }
+        };
+
+        var playPromoWhenVisible = function () {
+            if (!inViewport || userPaused) {
+                return;
+            }
+
+            if (videoEl) {
+                startPromoAutoplay();
+                return;
+            }
+
+            if (embedEl) {
+                isPlaying = true;
+                if (provider === "youtube" && embedEl.contentWindow) {
+                    embedEl.contentWindow.postMessage(JSON.stringify({ event: "listening" }), "*");
+                }
+                sendEmbedCommand(isMuted ? "mute" : "unmute");
+                sendEmbedCommand("play");
+                syncUI();
+                showControlsTemporarily();
+            }
+        };
+
+        var pausePromoWhenHidden = function () {
+            if (videoEl) {
+                if (!videoEl.paused) {
+                    videoEl.pause();
+                }
+                isPlaying = false;
+                syncUI();
+                return;
+            }
+
+            if (embedEl) {
+                if (isPlaying) {
+                    sendEmbedCommand("pause");
+                    isPlaying = false;
+                    syncUI();
+                }
+            }
+        };
+
+        if (videoEl) {
+            videoEl.setAttribute("playsinline", "");
+            videoEl.setAttribute("webkit-playsinline", "");
+            videoEl.playsInline = true;
+            videoEl.pause();
+
+            videoEl.addEventListener("play", function () {
+                if (!inViewport) {
+                    videoEl.pause();
+                    return;
+                }
+                isPlaying = true;
+                syncUI();
+                showControlsTemporarily();
+            });
+
+            videoEl.addEventListener("pause", function () {
+                isPlaying = false;
+                syncUI();
+            });
+
+            videoEl.addEventListener("volumechange", function () {
+                isMuted = Boolean(videoEl.muted || videoEl.volume === 0);
+                syncUI();
+            });
+
+            isPlaying = false;
+            isMuted = Boolean(videoEl.muted);
+            window.addEventListener("pointerdown", unlockAudioOnGesture, { passive: true });
+            window.addEventListener("touchstart", unlockAudioOnGesture, { passive: true });
+            window.addEventListener("keydown", unlockAudioOnGesture, { passive: true });
+        } else if (embedEl) {
+            isPlaying = false;
+            isMuted = false;
+            embedEl.addEventListener("load", function () {
+                embedLoaded = true;
+                if (provider === "youtube" && embedEl.contentWindow) {
+                    embedEl.contentWindow.postMessage(JSON.stringify({ event: "listening" }), "*");
+                }
+                if (inViewport && !userPaused) {
+                    playPromoWhenVisible();
+                } else {
+                    sendEmbedCommand("pause");
+                }
+            });
+        } else {
+            isPlaying = false;
+            isMuted = false;
+        }
+
+        if ((videoEl || embedEl) && typeof IntersectionObserver === "function") {
+            var promoSectionObserver = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    if (entry.isIntersecting) {
+                        inViewport = true;
+                        playPromoWhenVisible();
+                    } else {
+                        inViewport = false;
+                        pausePromoWhenHidden();
+                    }
+                });
+            }, {
+                threshold: 0.35,
+                rootMargin: "0px"
+            });
+            promoSectionObserver.observe(frame);
+        }
+
+        syncUI();
+
+        playBtn.addEventListener("click", function (event) {
+            event.stopPropagation();
+            togglePlay();
+            revealAudioControl();
+        });
+
+        audioBtn.addEventListener("click", function (event) {
+            event.stopPropagation();
+            toggleAudio();
+            revealAudioControl();
+        });
+
+        controlsOverlay.addEventListener("click", function (event) {
+            if (event.target.closest(".video-audio-btn") || event.target.closest(".video-play-btn")) {
+                return;
+            }
+            togglePlay();
+            revealAudioControl();
+        });
+
+        audioBtn.addEventListener("mouseenter", function () {
+            clearAudioHideTimer();
+        });
+
+        audioBtn.addEventListener("mouseleave", function () {
+            if (frame.classList.contains("is-audio-visible") && isPlaying) {
+                scheduleAudioHide();
+            }
+        });
+
+        frame.addEventListener("mousemove", function () {
+            if (isPlaying) {
+                showControlsTemporarily();
+            }
+        });
+
+        frame.addEventListener("mouseleave", function () {
+            if (isPlaying && !isPlayFocusVisible()) {
+                clearHideTimer();
+                frame.classList.remove("is-controls-visible");
+            }
+            if (isPlaying && !isAudioFocusVisible() && !autoplayFallbackMuted) {
+                clearAudioHideTimer();
+                frame.classList.remove("is-audio-visible");
+            }
+        });
+
+        playBtn.addEventListener("focus", function () {
+            if (isPlayFocusVisible()) {
+                frame.classList.add("is-controls-visible");
+                clearHideTimer();
+            }
+        });
+
+        playBtn.addEventListener("blur", function () {
+            if (isPlaying) {
+                showControlsTemporarily();
+            }
+        });
     });
 
     if (videoCta) {
