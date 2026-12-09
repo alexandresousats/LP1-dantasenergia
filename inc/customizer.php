@@ -168,9 +168,42 @@ function dantas_customize_register($wp_customize)
         'sanitize_callback' => 'sanitize_text_field',
     ));
     $wp_customize->add_control('dantas_hero_cta', array(
-        'label'   => __('Texto do botão principal', 'dantasenergia'),
+        'label'   => __('Título do botão principal', 'dantasenergia'),
         'section' => 'dantas_hero',
         'type'    => 'text',
+    ));
+
+    $wp_customize->add_setting('dantas_hero_cta_url', array(
+        'default'           => '#formulario',
+        'sanitize_callback' => 'dantas_sanitize_link',
+    ));
+    $wp_customize->add_control('dantas_hero_cta_url', array(
+        'label'       => __('Destino (link) do botão principal', 'dantasenergia'),
+        'description' => __('Ex.: #formulario, #video ou https://... Se vazio, usa #formulario.', 'dantasenergia'),
+        'section'     => 'dantas_hero',
+        'type'        => 'text',
+    ));
+
+    $wp_customize->add_setting('dantas_hero_cta_2', array(
+        'default'           => 'WhatsApp',
+        'sanitize_callback' => 'sanitize_text_field',
+    ));
+    $wp_customize->add_control('dantas_hero_cta_2', array(
+        'label'       => __('Título do segundo botão', 'dantasenergia'),
+        'description' => __('Ex.: WhatsApp. Deixe vazio para ocultar o segundo botão.', 'dantasenergia'),
+        'section'     => 'dantas_hero',
+        'type'        => 'text',
+    ));
+
+    $wp_customize->add_setting('dantas_hero_cta_2_url', array(
+        'default'           => '',
+        'sanitize_callback' => 'dantas_sanitize_link',
+    ));
+    $wp_customize->add_control('dantas_hero_cta_2_url', array(
+        'label'       => __('Destino (link) do segundo botão', 'dantasenergia'),
+        'description' => __('Ex.: #formulario ou https://... Se vazio, abre o WhatsApp configurado em Contato.', 'dantasenergia'),
+        'section'     => 'dantas_hero',
+        'type'        => 'text',
     ));
 
     $wp_customize->add_setting('dantas_hero_bg', array(

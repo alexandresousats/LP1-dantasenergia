@@ -17,6 +17,17 @@ if (!$hero_titles) {
 $hero_title_sr = implode('. ', $hero_titles);
 $hero_subtitle = dantas_mod('dantas_hero_subtitle', 'Reduza até 95% da conta de luz com um sistema sob medida, instalação certificada e suporte de quem entende do assunto.');
 $hero_cta      = dantas_mod('dantas_hero_cta', 'Solicitar orçamento grátis');
+$hero_cta_url  = trim(dantas_mod('dantas_hero_cta_url', '#formulario'));
+if ('' === $hero_cta_url) {
+    $hero_cta_url = '#formulario';
+}
+$hero_cta_2     = dantas_mod('dantas_hero_cta_2', 'WhatsApp');
+$hero_cta_2_url = trim(dantas_mod('dantas_hero_cta_2_url', ''));
+if ('' === $hero_cta_2_url) {
+    $hero_cta_2_url = dantas_whatsapp_link();
+}
+$hero_cta_external   = dantas_is_external_url($hero_cta_url);
+$hero_cta_2_external = dantas_is_external_url($hero_cta_2_url);
 $hero_bg       = dantas_hero_image_url();
 $hero_video    = dantas_hero_video_source();
 $phone         = dantas_mod('dantas_phone', '(11) 99999-9999');
@@ -72,8 +83,12 @@ $contato_status = isset($_GET['contato']) ? sanitize_key(wp_unslash($_GET['conta
                 </h1>
                 <p class="hero-lead"><?php echo esc_html($hero_subtitle); ?></p>
                 <div class="hero-actions">
-                    <a class="btn btn-primary" href="#formulario"><?php echo esc_html($hero_cta); ?></a>
-                    <a class="btn btn-wa" href="<?php echo esc_url(dantas_whatsapp_link()); ?>" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+                    <?php if ('' !== trim($hero_cta)) : ?>
+                        <a class="btn btn-primary" href="<?php echo esc_url($hero_cta_url); ?>"<?php if ($hero_cta_external) : ?> target="_blank" rel="noopener noreferrer"<?php endif; ?>><?php echo esc_html($hero_cta); ?></a>
+                    <?php endif; ?>
+                    <?php if ('' !== trim($hero_cta_2)) : ?>
+                        <a class="btn btn-wa" href="<?php echo esc_url($hero_cta_2_url); ?>"<?php if ($hero_cta_2_external) : ?> target="_blank" rel="noopener noreferrer"<?php endif; ?>><?php echo esc_html($hero_cta_2); ?></a>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>

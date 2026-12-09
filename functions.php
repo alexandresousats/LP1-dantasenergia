@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('DANTAS_VERSION', '1.48.6');
+define('DANTAS_VERSION', '1.49.0');
 define('DANTAS_CLIENT_LOGOS_MAX', 16);
 define('DANTAS_CASES_MAX', 8);
 define('DANTAS_CASE_EXTRA_PHOTOS', 4);
@@ -109,6 +109,54 @@ function dantas_mod($key, $default = '')
     $value = get_theme_mod($key, $default);
 
     return is_string($value) ? $value : $default;
+}
+
+/**
+ * Sanitiza links editáveis do Customizer (âncoras #secao, caminhos relativos ou URLs completas).
+ *
+ * @param mixed $value Raw URL or anchor.
+ * @return string
+ */
+function dantas_sanitize_link($value)
+{
+    $value = trim((string) $value);
+    if ('' === $value) {
+        return '';
+    }
+
+    if ('#' === $value[0]) {
+        $clean = preg_replace('/[^A-Za-z0-9\-_:#]/', '', $value);
+        return is_string($clean) ? $clean : '';
+    }
+
+    return esc_url_raw($value);
+}
+
+/**
+ * Verifica se um destino de botão deve abrir em nova aba (link externo).
+ *
+ * @param string $url URL or anchor.
+ * @return bool
+ */
+function dantas_is_external_url($url)
+{
+    $url = trim((string) $url);
+    if ('' === $url || '#' === $url[0] || '/' === $url[0]) {
+        return false;
+    }
+
+    if (!preg_match('~^https?://~i', $url)) {
+        return false;
+    }
+
+    $target_host = wp_parse_url($url, PHP_URL_HOST);
+    $site_host   = wp_parse_url(home_url('/'), PHP_URL_HOST);
+
+    if (!is_string($target_host) || '' === $target_host) {
+        return false;
+    }
+
+    return strtolower($target_host) !== strtolower((string) $site_host);
 }
 
 /**

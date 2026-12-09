@@ -423,15 +423,30 @@ body.home .site-header.is-scrolled {
 }
 
 .btn-whatsapp {
-    background: var(--blue);
-    color: var(--white);
+    background: var(--white);
+    color: var(--blue);
+    border-color: rgba(30, 111, 217, 0.35);
+    gap: 8px;
     min-height: 40px;
     padding: 0 16px;
 }
 
+body.home .site-header:not(.is-scrolled) .btn-whatsapp {
+    border-color: var(--white);
+}
+
 .btn-whatsapp:hover {
-    background: var(--blue-hover);
-    color: var(--white);
+    background: var(--blue-soft);
+    color: var(--blue-hover);
+    border-color: var(--blue);
+}
+
+.btn-whatsapp-icon {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+    display: block;
+    color: currentColor;
 }
 
 .btn-block {
