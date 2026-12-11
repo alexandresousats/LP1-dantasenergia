@@ -48,17 +48,152 @@
     color: #3d4a5c;
 }
 
-.column-dantas_cidade,
-.column-dantas_valor {
-    width: 12%;
+.dantas-view-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 5px;
+    border-radius: 50%;
+    background: #c3c4c7;
+    vertical-align: 1px;
 }
 
-.column-dantas_mensagem {
-    width: 18%;
+.dantas-view-dot.dantas-tag--novo { background: #2f6fd1; }
+.dantas-view-dot.dantas-tag--em-atendimento { background: #d99a00; }
+.dantas-view-dot.dantas-tag--respondido { background: #1a8a5a; }
+.dantas-view-dot.dantas-tag--orcamento { background: #7650e0; }
+.dantas-view-dot.dantas-tag--fechado { background: #6b7685; }
+
+.dantas-export .button {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.dantas-export .dashicons,
+.dantas-contato-actions .dashicons,
+.dantas-contact-lines .dashicons,
+.wp-core-ui .dantas-export .button .dashicons,
+.wp-core-ui .dantas-contato-actions .button .dashicons {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+    margin: 0;
+    line-height: 1;
+    vertical-align: middle;
+}
+
+.dantas-export .dashicons::before,
+.dantas-contato-actions .dashicons::before,
+.dantas-contact-lines .dashicons::before {
+    line-height: 1;
+}
+
+.post-type-dantas_contato .wp-list-table td,
+.post-type-dantas_contato .wp-list-table th {
+    vertical-align: top;
+}
+
+.post-type-dantas_contato .wp-list-table .column-title {
+    width: 13%;
+}
+
+.column-dantas_contato {
+    width: 21%;
+}
+
+.column-dantas_cidade {
+    width: 10%;
+}
+
+.column-dantas_valor {
+    width: 8%;
 }
 
 .column-dantas_tags {
-    width: 16%;
+    width: 11%;
+}
+
+.column-dantas_recebido {
+    width: 10%;
+}
+
+.dantas-contact-lines {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.dantas-contact-lines li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 4px;
+    min-width: 0;
+}
+
+.dantas-contact-lines li:last-child {
+    margin-bottom: 0;
+}
+
+.dantas-contact-lines a {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.dantas-contact-lines .dashicons {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    color: #8c8f94;
+    font-size: 16px;
+}
+
+.dantas-contact-lines .dashicons-whatsapp {
+    color: #1a8a5a;
+}
+
+.dantas-message-excerpt {
+    color: #50575e;
+}
+
+.dantas-received {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.dantas-received strong {
+    color: #1d2327;
+    font-weight: 600;
+}
+
+.dantas-received span {
+    color: #646970;
+    font-size: 12px;
+}
+
+.wp-list-table tr.dantas-is-new th.check-column {
+    box-shadow: inset 4px 0 0 #2f6fd1;
+}
+
+.wp-list-table tr.dantas-is-new .row-title {
+    font-weight: 700;
+}
+
+.dantas-contato-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 22px;
+}
+
+.dantas-contato-actions .button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
 }
 
 .dantas-contato-card {
