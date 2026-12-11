@@ -3670,6 +3670,16 @@ body.has-case-dialog {
     font-size: clamp(2rem, 3.4vw, 2.7rem);
 }
 
+.reviews-embed {
+    min-width: 0;
+    max-width: 100%;
+    color: rgba(255, 255, 255, 0.86);
+}
+
+.reviews-embed > :last-child {
+    margin-bottom: 0;
+}
+
 .testimonials-carousel {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;

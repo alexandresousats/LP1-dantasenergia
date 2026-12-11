@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('DANTAS_VERSION', '1.51.0');
+define('DANTAS_VERSION', '1.52.0');
 define('DANTAS_CLIENT_LOGOS_MAX', 16);
 define('DANTAS_CASES_MAX', 8);
 define('DANTAS_CASE_EXTRA_PHOTOS', 4);
@@ -431,6 +431,34 @@ function dantas_testimonials_defaults()
                 'rating' => 5,
             ),
         ),
+    );
+}
+
+/**
+ * Seção de avaliações montada a partir de um shortcode (ex.: plugin de avaliações do Google).
+ *
+ * Retorna string vazia quando não há shortcode ou quando ele não é reconhecido
+ * (plugin desativado), para não exibir o texto cru do shortcode no site.
+ *
+ * @return array{eyebrow: string, title: string, html: string}
+ */
+function dantas_reviews()
+{
+    $defaults  = dantas_testimonials_defaults();
+    $shortcode = trim((string) get_theme_mod('dantas_reviews_shortcode', ''));
+    $html      = '';
+
+    if ('' !== $shortcode) {
+        $rendered = trim(do_shortcode($shortcode));
+        if ('' !== $rendered && $rendered !== $shortcode) {
+            $html = $rendered;
+        }
+    }
+
+    return array(
+        'eyebrow' => dantas_mod('dantas_testimonials_eyebrow', $defaults['eyebrow']),
+        'title'   => dantas_mod('dantas_testimonials_title', $defaults['title']),
+        'html'    => $html,
     );
 }
 

@@ -1213,5 +1213,48 @@ function dantas_customize_register($wp_customize)
             'type'    => 'text',
         ));
     }
+
+    $testimonial_defaults = dantas_testimonials_defaults();
+
+    $wp_customize->add_section('dantas_testimonials', array(
+        'title'       => __('Avaliações', 'dantasenergia'),
+        'description' => __('Cole o shortcode do plugin de avaliações (ex.: avaliações do Google). Com o campo vazio, ou se o plugin estiver desativado, a seção não aparece no site.', 'dantasenergia'),
+        'panel'       => 'dantas_landing',
+    ));
+
+    $wp_customize->add_setting('dantas_testimonials_eyebrow', array(
+        'default'           => $testimonial_defaults['eyebrow'],
+        'sanitize_callback' => 'sanitize_text_field',
+    ));
+    $wp_customize->add_control('dantas_testimonials_eyebrow', array(
+        'label'   => __('Linha acima do título', 'dantasenergia'),
+        'section' => 'dantas_testimonials',
+        'type'    => 'text',
+    ));
+
+    $wp_customize->add_setting('dantas_testimonials_title', array(
+        'default'           => $testimonial_defaults['title'],
+        'sanitize_callback' => 'sanitize_text_field',
+    ));
+    $wp_customize->add_control('dantas_testimonials_title', array(
+        'label'   => __('Título da seção', 'dantasenergia'),
+        'section' => 'dantas_testimonials',
+        'type'    => 'text',
+    ));
+
+    $wp_customize->add_setting('dantas_reviews_shortcode', array(
+        'default'           => '',
+        'sanitize_callback' => 'sanitize_textarea_field',
+    ));
+    $wp_customize->add_control('dantas_reviews_shortcode', array(
+        'label'       => __('Shortcode das avaliações', 'dantasenergia'),
+        'description' => __('Exemplo: [trustindex no-registration=google]', 'dantasenergia'),
+        'section'     => 'dantas_testimonials',
+        'type'        => 'textarea',
+        'input_attrs' => array(
+            'rows'        => 3,
+            'placeholder' => '[shortcode]',
+        ),
+    ));
 }
 add_action('customize_register', 'dantas_customize_register');
