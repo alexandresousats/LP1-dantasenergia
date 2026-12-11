@@ -3670,10 +3670,17 @@ body.has-case-dialog {
     font-size: clamp(2rem, 3.4vw, 2.7rem);
 }
 
+.reviews-section {
+    background: var(--white);
+}
+
+.reviews-head {
+    max-width: none;
+}
+
 .reviews-embed {
     min-width: 0;
     max-width: 100%;
-    color: rgba(255, 255, 255, 0.86);
 }
 
 .reviews-embed > :last-child {

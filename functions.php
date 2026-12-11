@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('DANTAS_VERSION', '1.52.0');
+define('DANTAS_VERSION', '1.53.0');
 define('DANTAS_CLIENT_LOGOS_MAX', 16);
 define('DANTAS_CASES_MAX', 8);
 define('DANTAS_CASE_EXTRA_PHOTOS', 4);

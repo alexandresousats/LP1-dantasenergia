@@ -639,9 +639,9 @@ $contato_status = isset($_GET['contato']) ? sanitize_key(wp_unslash($_GET['conta
 
     <?php $reviews = dantas_reviews(); ?>
     <?php if ('' !== $reviews['html']) : ?>
-    <section class="section testimonials-section reviews-section is-ready" id="depoimentos" aria-labelledby="testimonials-title" data-reveal>
+    <section class="section reviews-section is-ready" id="depoimentos" aria-labelledby="testimonials-title" data-reveal>
         <div class="container">
-            <header class="section-head testimonials-head" data-reveal-item>
+            <header class="section-head reviews-head" data-reveal-item>
                 <?php if ('' !== trim($reviews['eyebrow'])) : ?>
                     <p class="eyebrow"><?php echo esc_html($reviews['eyebrow']); ?></p>
                 <?php endif; ?>
@@ -654,7 +654,7 @@ $contato_status = isset($_GET['contato']) ? sanitize_key(wp_unslash($_GET['conta
     </section>
     <?php endif; ?>
 
-    <section class="section<?php echo '' === $reviews['html'] ? ' section-alt' : ''; ?> is-ready" id="faq" data-reveal>
+    <section class="section section-alt is-ready" id="faq" data-reveal>
         <div class="container faq-wrap">
             <header class="section-head" data-reveal-item>
                 <p class="eyebrow"><?php esc_html_e('Dúvidas', 'dantasenergia'); ?></p>
