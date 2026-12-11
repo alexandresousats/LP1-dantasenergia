@@ -33,13 +33,6 @@ $hero_video    = dantas_hero_video_source();
 $phone         = dantas_mod('dantas_phone', '(11) 99999-9999');
 $email         = dantas_mod('dantas_email', 'contato@dantasenergia.com.br');
 $stats         = dantas_stats();
-$testimonial_defaults = dantas_testimonials_defaults();
-$testimonials_eyebrow = dantas_mod('dantas_testimonials_eyebrow', $testimonial_defaults['eyebrow']);
-$testimonials_title   = dantas_mod('dantas_testimonials_title', $testimonial_defaults['title']);
-$testimonials         = dantas_testimonials();
-$testimonials_google_rating = dantas_mod('dantas_testimonials_google_rating', $testimonial_defaults['google_rating']);
-$testimonials_google_count  = dantas_mod('dantas_testimonials_google_count', $testimonial_defaults['google_count']);
-$testimonials_google_url    = dantas_mod('dantas_testimonials_google_url', $testimonial_defaults['google_url']);
 $contato_status = isset($_GET['contato']) ? sanitize_key(wp_unslash($_GET['contato'])) : '';
 ?>
 
@@ -204,6 +197,7 @@ $contato_status = isset($_GET['contato']) ? sanitize_key(wp_unslash($_GET['conta
     </noscript>
 
     <?php
+    $about       = dantas_about_copy();
     $about_image = dantas_mod('dantas_about_image', '');
     $group_logos = dantas_group_logos();
     ?>
@@ -211,37 +205,50 @@ $contato_status = isset($_GET['contato']) ? sanitize_key(wp_unslash($_GET['conta
         <div class="container">
             <div class="about-layout">
                 <header class="about-head" data-reveal-item>
-                    <p class="eyebrow"><?php esc_html_e('Quem somos', 'dantasenergia'); ?></p>
-                    <h2><?php esc_html_e('Sobre a Dantas Energia', 'dantasenergia'); ?></h2>
+                    <?php if ('' !== trim($about['eyebrow'])) : ?>
+                        <p class="eyebrow"><?php echo esc_html($about['eyebrow']); ?></p>
+                    <?php endif; ?>
+                    <h2><?php echo esc_html($about['title']); ?></h2>
                 </header>
                 <figure class="about-media" data-reveal-item>
                     <?php if ('' !== $about_image) : ?>
-                        <img src="<?php echo esc_url($about_image); ?>" alt="<?php esc_attr_e('Equipe da Dantas Energia em instalação de energia solar', 'dantasenergia'); ?>" width="1200" height="900" loading="lazy">
+                        <img src="<?php echo esc_url($about_image); ?>" alt="<?php echo esc_attr($about['title']); ?>" width="1200" height="900" loading="lazy">
                     <?php endif; ?>
-                    <figcaption class="about-media-badge">
-                        <strong>2017</strong>
-                        <span><?php esc_html_e('Desde então no mercado', 'dantasenergia'); ?></span>
-                    </figcaption>
+                    <?php if ('' !== trim($about['badge_value']) || '' !== trim($about['badge_label'])) : ?>
+                        <figcaption class="about-media-badge">
+                            <?php if ('' !== trim($about['badge_value'])) : ?>
+                                <strong><?php echo esc_html($about['badge_value']); ?></strong>
+                            <?php endif; ?>
+                            <?php if ('' !== trim($about['badge_label'])) : ?>
+                                <span><?php echo esc_html($about['badge_label']); ?></span>
+                            <?php endif; ?>
+                        </figcaption>
+                    <?php endif; ?>
                 </figure>
                 <div class="about-copy" data-reveal-item>
                     <div class="about-body">
                         <div class="about-body-text" id="about-text">
-                            <p><?php esc_html_e('Atuamos com energia solar fotovoltaica desde 2017, entregando soluções para residências, empresas e propriedades rurais em todo o país. Fazemos parte do Grupo Dantas, um grupo empresarial consolidado — o que significa que, quando você contrata a Dantas Energia, não está apostando em uma empresa que pode desaparecer no meio do caminho. Está contratando uma estrutura que vai estar aqui daqui a 5, 10 ou 25 anos, honrando cada garantia que assina.', 'dantasenergia'); ?></p>
-                            <p><?php esc_html_e('Não vendemos apenas placas solares. Vendemos um projeto de engenharia, uma instalação bem-feita e um acompanhamento que continua depois que o sistema liga.', 'dantasenergia'); ?></p>
+                            <?php foreach ($about['paragraphs'] as $paragraph) : ?>
+                                <p><?php echo esc_html($paragraph); ?></p>
+                            <?php endforeach; ?>
                         </div>
                         <button class="about-more" type="button" aria-expanded="false" aria-controls="about-text" data-more="<?php echo esc_attr__('Ler mais', 'dantasenergia'); ?>" data-less="<?php echo esc_attr__('Ler menos', 'dantasenergia'); ?>">
                             <?php esc_html_e('Ler mais', 'dantasenergia'); ?>
                         </button>
                     </div>
-                    <blockquote class="about-quote">
-                        <p><?php esc_html_e('Somos mais que energia solar. Somos confiabilidade.', 'dantasenergia'); ?></p>
-                    </blockquote>
+                    <?php if ('' !== trim($about['quote'])) : ?>
+                        <blockquote class="about-quote">
+                            <p><?php echo esc_html($about['quote']); ?></p>
+                        </blockquote>
+                    <?php endif; ?>
                 </div>
             </div>
             <?php if ($group_logos) : ?>
             <div class="about-group-strip" data-reveal-item>
-                <p class="about-group-label"><?php esc_html_e('Parte do Grupo Dantas', 'dantasenergia'); ?></p>
-                <ul class="about-group" aria-label="<?php esc_attr_e('Empresas do Grupo Dantas', 'dantasenergia'); ?>">
+                <?php if ('' !== trim($about['group_label'])) : ?>
+                    <p class="about-group-label"><?php echo esc_html($about['group_label']); ?></p>
+                <?php endif; ?>
+                <ul class="about-group" aria-label="<?php echo esc_attr($about['group_label'] ? $about['group_label'] : __('Empresas do Grupo Dantas', 'dantasenergia')); ?>">
                     <?php foreach ($group_logos as $logo) : ?>
                         <li>
                             <img src="<?php echo esc_url($logo['src']); ?>" alt="<?php echo esc_attr($logo['name']); ?>" loading="lazy">
@@ -630,78 +637,7 @@ $contato_status = isset($_GET['contato']) ? sanitize_key(wp_unslash($_GET['conta
     </section>
     <?php endif; ?>
 
-    <section class="section testimonials-section is-ready" id="depoimentos" aria-labelledby="testimonials-title" data-reveal data-testimonials-carousel>
-        <div class="container">
-            <header class="section-head testimonials-head" data-reveal-item>
-                <?php if ($testimonials_eyebrow) : ?>
-                    <p class="eyebrow"><?php echo esc_html($testimonials_eyebrow); ?></p>
-                <?php endif; ?>
-                <h2 id="testimonials-title"><?php echo esc_html($testimonials_title); ?></h2>
-            </header>
-            <?php if ($testimonials) : ?>
-            <div class="testimonials-carousel" data-reveal-item>
-                <button class="testimonials-nav-btn testimonials-nav-prev" type="button" data-testimonials-prev aria-controls="testimonials-track" aria-label="<?php esc_attr_e('Depoimentos anteriores', 'dantasenergia'); ?>">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
-                </button>
-                <div class="testimonials-track" id="testimonials-track" tabindex="0" aria-label="<?php esc_attr_e('Depoimentos de clientes', 'dantasenergia'); ?>">
-                    <?php foreach ($testimonials as $index => $testimonial) : ?>
-                        <blockquote class="quote testimonial-card">
-                            <?php echo dantas_testimonial_stars_html($testimonial['rating'], $testimonial['name']); ?>
-                            <p class="testimonial-text"><?php echo esc_html($testimonial['text']); ?></p>
-                            <footer>
-                                <span class="testimonial-avatar testimonial-avatar-<?php echo esc_attr((string) (($index % 6) + 1)); ?>">
-                                    <?php if ('' !== $testimonial['avatar']) : ?>
-                                        <img src="<?php echo esc_url($testimonial['avatar']); ?>" alt="" width="48" height="48" loading="lazy">
-                                    <?php else : ?>
-                                        <span aria-hidden="true"><?php echo esc_html($testimonial['initials']); ?></span>
-                                    <?php endif; ?>
-                                </span>
-                                <span class="testimonial-author">
-                                    <cite><?php echo esc_html($testimonial['name']); ?></cite>
-                                    <?php if ('' !== $testimonial['company']) : ?>
-                                        <span><?php echo esc_html($testimonial['company']); ?></span>
-                                    <?php endif; ?>
-                                </span>
-                                <span class="testimonial-google" title="<?php esc_attr_e('Avaliação no Google', 'dantasenergia'); ?>">
-                                    <?php echo dantas_google_mark(16); ?>
-                                </span>
-                            </footer>
-                        </blockquote>
-                    <?php endforeach; ?>
-                </div>
-                <button class="testimonials-nav-btn testimonials-nav-next" type="button" data-testimonials-next aria-controls="testimonials-track" aria-label="<?php esc_attr_e('Próximos depoimentos', 'dantasenergia'); ?>">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-                </button>
-            </div>
-            <?php if ('' !== $testimonials_google_rating || '' !== $testimonials_google_count) : ?>
-                <?php
-                $google_badge_label = sprintf(
-                    /* translators: 1: average rating, 2: review count */
-                    __('%1$s de mais de %2$s avaliações', 'dantasenergia'),
-                    $testimonials_google_rating,
-                    $testimonials_google_count
-                );
-                ?>
-                <p class="testimonials-google-badge" data-reveal-item>
-                    <?php if ('' !== $testimonials_google_url) : ?>
-                        <a class="testimonials-google-badge-pill" href="<?php echo esc_url($testimonials_google_url); ?>" target="_blank" rel="noopener noreferrer">
-                    <?php else : ?>
-                        <span class="testimonials-google-badge-pill">
-                    <?php endif; ?>
-                    <span class="testimonials-google-badge-mark"><?php echo dantas_google_mark(16); ?></span>
-                    <span><?php echo esc_html($google_badge_label); ?></span>
-                    <?php if ('' !== $testimonials_google_url) : ?>
-                        </a>
-                    <?php else : ?>
-                        </span>
-                    <?php endif; ?>
-                </p>
-            <?php endif; ?>
-            <?php endif; ?>
-        </div>
-    </section>
-
-    <section class="section is-ready" id="faq" data-reveal>
+    <section class="section section-alt is-ready" id="faq" data-reveal>
         <div class="container faq-wrap">
             <header class="section-head" data-reveal-item>
                 <p class="eyebrow"><?php esc_html_e('Dúvidas', 'dantasenergia'); ?></p>

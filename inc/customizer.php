@@ -359,6 +359,71 @@ function dantas_customize_register($wp_customize)
         'panel' => 'dantas_landing',
     ));
 
+    $about_defaults = dantas_about_defaults();
+
+    $wp_customize->add_setting('dantas_about_eyebrow', array(
+        'default'           => $about_defaults['eyebrow'],
+        'sanitize_callback' => 'sanitize_text_field',
+    ));
+    $wp_customize->add_control('dantas_about_eyebrow', array(
+        'label'   => __('Linha acima do título', 'dantasenergia'),
+        'section' => 'dantas_about',
+        'type'    => 'text',
+    ));
+
+    $wp_customize->add_setting('dantas_about_title', array(
+        'default'           => $about_defaults['title'],
+        'sanitize_callback' => 'sanitize_text_field',
+    ));
+    $wp_customize->add_control('dantas_about_title', array(
+        'label'   => __('Título da seção', 'dantasenergia'),
+        'section' => 'dantas_about',
+        'type'    => 'text',
+    ));
+
+    $wp_customize->add_setting('dantas_about_text', array(
+        'default'           => $about_defaults['text'],
+        'sanitize_callback' => 'sanitize_textarea_field',
+    ));
+    $wp_customize->add_control('dantas_about_text', array(
+        'label'       => __('Texto principal', 'dantasenergia'),
+        'description' => __('Separe parágrafos com uma linha em branco. Se passar de 5 linhas, o botão “Ler mais” aparece automaticamente.', 'dantasenergia'),
+        'section'     => 'dantas_about',
+        'type'        => 'textarea',
+    ));
+
+    $wp_customize->add_setting('dantas_about_quote', array(
+        'default'           => $about_defaults['quote'],
+        'sanitize_callback' => 'sanitize_textarea_field',
+    ));
+    $wp_customize->add_control('dantas_about_quote', array(
+        'label'       => __('Frase de destaque', 'dantasenergia'),
+        'description' => __('Exibida abaixo do texto principal. Deixe vazio para ocultar.', 'dantasenergia'),
+        'section'     => 'dantas_about',
+        'type'        => 'textarea',
+    ));
+
+    $wp_customize->add_setting('dantas_about_badge_value', array(
+        'default'           => $about_defaults['badge_value'],
+        'sanitize_callback' => 'sanitize_text_field',
+    ));
+    $wp_customize->add_control('dantas_about_badge_value', array(
+        'label'       => __('Selo na imagem — destaque', 'dantasenergia'),
+        'description' => __('Ex.: 2017. Deixe vazio (junto com a legenda) para ocultar o selo.', 'dantasenergia'),
+        'section'     => 'dantas_about',
+        'type'        => 'text',
+    ));
+
+    $wp_customize->add_setting('dantas_about_badge_label', array(
+        'default'           => $about_defaults['badge_label'],
+        'sanitize_callback' => 'sanitize_text_field',
+    ));
+    $wp_customize->add_control('dantas_about_badge_label', array(
+        'label'   => __('Selo na imagem — legenda', 'dantasenergia'),
+        'section' => 'dantas_about',
+        'type'    => 'text',
+    ));
+
     $wp_customize->add_setting('dantas_about_image', array(
         'default'           => '',
         'sanitize_callback' => 'esc_url_raw',
@@ -371,6 +436,17 @@ function dantas_customize_register($wp_customize)
             'description' => __('Se vazio, a área usa um fundo sólido. Prefira uma imagem 4:3.', 'dantasenergia'),
             'section'     => 'dantas_about',
         )
+    ));
+
+    $wp_customize->add_setting('dantas_about_group_label', array(
+        'default'           => $about_defaults['group_label'],
+        'sanitize_callback' => 'sanitize_text_field',
+    ));
+    $wp_customize->add_control('dantas_about_group_label', array(
+        'label'       => __('Título dos logos do grupo', 'dantasenergia'),
+        'description' => __('Aparece acima das logos do grupo quando houver ao menos uma logo cadastrada.', 'dantasenergia'),
+        'section'     => 'dantas_about',
+        'type'        => 'text',
     ));
 
     $group_defaults = array(
@@ -804,7 +880,7 @@ function dantas_customize_register($wp_customize)
 
     $wp_customize->add_section('dantas_cases', array(
         'title'       => __('Cases', 'dantasenergia'),
-        'description' => __('Até 8 projetos no carrossel. Os cases 4 a 8 só aparecem com foto enviada. Cada case pode ter até 4 fotos extras, que aparecem na janela do projeto.', 'dantasenergia'),
+        'description' => __('Até 8 projetos no carrossel. Os cases 4 a 8 só aparecem com foto enviada. Cada case pode ter até 4 fotos extras, que aparecem na janela do projeto. Use o campo de ordem para definir qual aparece primeiro.', 'dantasenergia'),
         'panel'       => 'dantas_landing',
     ));
 
@@ -848,6 +924,22 @@ function dantas_customize_register($wp_customize)
             'savings'    => '',
             'detail'      => '',
         );
+
+        $wp_customize->add_setting('dantas_case_' . $i . '_order', array(
+            'default'           => $i,
+            'sanitize_callback' => 'absint',
+        ));
+        $wp_customize->add_control('dantas_case_' . $i . '_order', array(
+            'label'       => sprintf(/* translators: %d: case number */ __('Ordem do case %d', 'dantasenergia'), $i),
+            'description' => __('Menor número aparece primeiro (ex.: 1, 2, 3...). Em empate, vale a numeração do case.', 'dantasenergia'),
+            'section'     => 'dantas_cases',
+            'type'        => 'number',
+            'input_attrs' => array(
+                'min'  => 0,
+                'max'  => 99,
+                'step' => 1,
+            ),
+        ));
 
         $wp_customize->add_setting('dantas_case_' . $i . '_image', array(
             'default'           => '',
@@ -1078,141 +1170,6 @@ function dantas_customize_register($wp_customize)
         'section' => 'dantas_monitor',
         'type'    => 'text',
     ));
-
-    $wp_customize->add_section('dantas_testimonials', array(
-        'title'       => __('Depoimentos', 'dantasenergia'),
-        'description' => __('Carrossel de avaliações com avatar, empresa, estrelas e selo do Google. Depoimentos sem texto não são exibidos.', 'dantasenergia'),
-        'panel'       => 'dantas_landing',
-    ));
-
-    $testimonial_defaults = dantas_testimonials_defaults();
-
-    $wp_customize->add_setting('dantas_testimonials_eyebrow', array(
-        'default'           => $testimonial_defaults['eyebrow'],
-        'sanitize_callback' => 'sanitize_text_field',
-    ));
-    $wp_customize->add_control('dantas_testimonials_eyebrow', array(
-        'label'   => __('Selo acima do título', 'dantasenergia'),
-        'section' => 'dantas_testimonials',
-        'type'    => 'text',
-    ));
-
-    $wp_customize->add_setting('dantas_testimonials_title', array(
-        'default'           => $testimonial_defaults['title'],
-        'sanitize_callback' => 'sanitize_text_field',
-    ));
-    $wp_customize->add_control('dantas_testimonials_title', array(
-        'label'   => __('Título da seção', 'dantasenergia'),
-        'section' => 'dantas_testimonials',
-        'type'    => 'text',
-    ));
-
-    $wp_customize->add_setting('dantas_testimonials_google_rating', array(
-        'default'           => $testimonial_defaults['google_rating'],
-        'sanitize_callback' => 'sanitize_text_field',
-    ));
-    $wp_customize->add_control('dantas_testimonials_google_rating', array(
-        'label'       => __('Nota média no Google', 'dantasenergia'),
-        'description' => __('Ex.: 4.8', 'dantasenergia'),
-        'section'     => 'dantas_testimonials',
-        'type'        => 'text',
-    ));
-
-    $wp_customize->add_setting('dantas_testimonials_google_count', array(
-        'default'           => $testimonial_defaults['google_count'],
-        'sanitize_callback' => 'sanitize_text_field',
-    ));
-    $wp_customize->add_control('dantas_testimonials_google_count', array(
-        'label'       => __('Quantidade de avaliações', 'dantasenergia'),
-        'description' => __('Usada no selo abaixo do carrossel, ex.: 50.', 'dantasenergia'),
-        'section'     => 'dantas_testimonials',
-        'type'        => 'text',
-    ));
-
-    $wp_customize->add_setting('dantas_testimonials_google_url', array(
-        'default'           => $testimonial_defaults['google_url'],
-        'sanitize_callback' => 'esc_url_raw',
-    ));
-    $wp_customize->add_control('dantas_testimonials_google_url', array(
-        'label'       => __('Link das avaliações no Google', 'dantasenergia'),
-        'description' => __('Opcional. Se preenchido, o selo vira um link.', 'dantasenergia'),
-        'section'     => 'dantas_testimonials',
-        'type'        => 'url',
-    ));
-
-    for ($i = 1; $i <= DANTAS_TESTIMONIALS_MAX; $i++) {
-        $base = isset($testimonial_defaults['items'][$i]) ? $testimonial_defaults['items'][$i] : array(
-            'text'   => '',
-            'name'   => '',
-            'meta'   => '',
-            'rating' => 5,
-        );
-
-        $wp_customize->add_setting('dantas_testimonial_' . $i . '_text', array(
-            'default'           => $base['text'],
-            'sanitize_callback' => 'sanitize_textarea_field',
-        ));
-        $wp_customize->add_control('dantas_testimonial_' . $i . '_text', array(
-            'label'   => sprintf(/* translators: %d: testimonial number */ __('Depoimento %d — texto', 'dantasenergia'), $i),
-            'section' => 'dantas_testimonials',
-            'type'    => 'textarea',
-        ));
-
-        $wp_customize->add_setting('dantas_testimonial_' . $i . '_name', array(
-            'default'           => $base['name'],
-            'sanitize_callback' => 'sanitize_text_field',
-        ));
-        $wp_customize->add_control('dantas_testimonial_' . $i . '_name', array(
-            'label'   => sprintf(/* translators: %d: testimonial number */ __('Depoimento %d — nome', 'dantasenergia'), $i),
-            'section' => 'dantas_testimonials',
-            'type'    => 'text',
-        ));
-
-        $wp_customize->add_setting('dantas_testimonial_' . $i . '_meta', array(
-            'default'           => $base['meta'],
-            'sanitize_callback' => 'sanitize_text_field',
-        ));
-        $wp_customize->add_control('dantas_testimonial_' . $i . '_meta', array(
-            'label'       => sprintf(/* translators: %d: testimonial number */ __('Depoimento %d — empresa', 'dantasenergia'), $i),
-            'description' => __('Ex.: Residencial · Campinas. Aparece abaixo do nome.', 'dantasenergia'),
-            'section'     => 'dantas_testimonials',
-            'type'        => 'text',
-        ));
-
-        $wp_customize->add_setting('dantas_testimonial_' . $i . '_rating', array(
-            'default'           => (string) $base['rating'],
-            'sanitize_callback' => function ($value) {
-                return (string) dantas_sanitize_star_rating($value);
-            },
-        ));
-        $wp_customize->add_control('dantas_testimonial_' . $i . '_rating', array(
-            'label'       => sprintf(/* translators: %d: testimonial number */ __('Depoimento %d — estrelas', 'dantasenergia'), $i),
-            'description' => __('De 1 a 5.', 'dantasenergia'),
-            'section'     => 'dantas_testimonials',
-            'type'        => 'select',
-            'choices'     => array(
-                '5' => '5',
-                '4' => '4',
-                '3' => '3',
-                '2' => '2',
-                '1' => '1',
-            ),
-        ));
-
-        $wp_customize->add_setting('dantas_testimonial_' . $i . '_avatar', array(
-            'default'           => '',
-            'sanitize_callback' => 'esc_url_raw',
-        ));
-        $wp_customize->add_control(new WP_Customize_Image_Control(
-            $wp_customize,
-            'dantas_testimonial_' . $i . '_avatar',
-            array(
-                'label'       => sprintf(/* translators: %d: testimonial number */ __('Depoimento %d — foto', 'dantasenergia'), $i),
-                'description' => __('Quadrada, recorte circular. Se vazio, o tema usa as iniciais.', 'dantasenergia'),
-                'section'     => 'dantas_testimonials',
-            )
-        ));
-    }
 
     $wp_customize->add_section('dantas_clients', array(
         'title'       => __('Empresas clientes', 'dantasenergia'),

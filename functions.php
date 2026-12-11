@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('DANTAS_VERSION', '1.49.0');
+define('DANTAS_VERSION', '1.51.0');
 define('DANTAS_CLIENT_LOGOS_MAX', 16);
 define('DANTAS_CASES_MAX', 8);
 define('DANTAS_CASE_EXTRA_PHOTOS', 4);
@@ -984,7 +984,12 @@ function dantas_cases()
             $detail = $base['detail'];
         }
 
+        $raw_order = get_theme_mod('dantas_case_' . $i . '_order', '');
+        $order     = '' === $raw_order || !is_numeric($raw_order) ? $i : absint($raw_order);
+
         $cases[] = array(
+            'slot'       => $i,
+            'order'      => $order,
             'src'        => $src,
             'photos'     => $photos,
             'media'      => $media,
@@ -994,9 +999,17 @@ function dantas_cases()
             'location'   => dantas_mod('dantas_case_' . $i . '_location', $base['location']),
             'generation' => $generation,
             'savings'    => $savings,
-            'detail'      => $detail,
+            'detail'     => $detail,
         );
     }
+
+    usort($cases, function ($a, $b) {
+        if ($a['order'] === $b['order']) {
+            return $a['slot'] <=> $b['slot'];
+        }
+
+        return $a['order'] <=> $b['order'];
+    });
 
     return $cases;
 }
@@ -1278,6 +1291,51 @@ function dantas_client_logos()
     }
 
     return $logos;
+}
+
+/**
+ * Textos padrão da seção Quem somos.
+ *
+ * @return array{eyebrow: string, title: string, text: string, quote: string, badge_value: string, badge_label: string, group_label: string}
+ */
+function dantas_about_defaults()
+{
+    return array(
+        'eyebrow'     => __('Quem somos', 'dantasenergia'),
+        'title'       => __('Sobre a Dantas Energia', 'dantasenergia'),
+        'text'        => implode("\n\n", array(
+            __('Atuamos com energia solar fotovoltaica desde 2017, entregando soluções para residências, empresas e propriedades rurais em todo o país. Fazemos parte do Grupo Dantas, um grupo empresarial consolidado — o que significa que, quando você contrata a Dantas Energia, não está apostando em uma empresa que pode desaparecer no meio do caminho. Está contratando uma estrutura que vai estar aqui daqui a 5, 10 ou 25 anos, honrando cada garantia que assina.', 'dantasenergia'),
+            __('Não vendemos apenas placas solares. Vendemos um projeto de engenharia, uma instalação bem-feita e um acompanhamento que continua depois que o sistema liga.', 'dantasenergia'),
+        )),
+        'quote'       => __('Somos mais que energia solar. Somos confiabilidade.', 'dantasenergia'),
+        'badge_value' => '2017',
+        'badge_label' => __('Desde então no mercado', 'dantasenergia'),
+        'group_label' => __('Parte do Grupo Dantas', 'dantasenergia'),
+    );
+}
+
+/**
+ * Conteúdo editável da seção Quem somos.
+ *
+ * @return array{eyebrow: string, title: string, text: string, paragraphs: array<int, string>, quote: string, badge_value: string, badge_label: string, group_label: string}
+ */
+function dantas_about_copy()
+{
+    $defaults = dantas_about_defaults();
+    $copy     = array();
+    $optional = array('eyebrow', 'quote', 'badge_value', 'badge_label', 'group_label');
+
+    foreach (array('eyebrow', 'title', 'text', 'quote', 'badge_value', 'badge_label', 'group_label') as $key) {
+        $value      = dantas_mod('dantas_about_' . $key, $defaults[$key]);
+        $copy[$key] = '' === trim($value) && !in_array($key, $optional, true) ? $defaults[$key] : $value;
+    }
+
+    $lines = preg_split('/\r\n|\r|\n/', trim((string) $copy['text']));
+    $copy['paragraphs'] = array_values(array_filter(array_map('trim', is_array($lines) ? $lines : array()), function ($line) {
+        return '' !== $line;
+    }));
+
+    return $copy;
 }
 
 function dantas_fallback_menu($args = array())
